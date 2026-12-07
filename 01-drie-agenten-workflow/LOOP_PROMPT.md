@@ -18,11 +18,11 @@ Houd de app eenvoudig, responsive en toegankelijk. Gebruik de bestaande stack en
 1. **Product Agent** — laat de agent de workspace inspecteren en `LAB_SPEC.md` maken. Controleer dat de criteria concreet en testbaar zijn. Vraag zo nodig om aanscherping voordat je verdergaat.
 2. **Builder Agent** — laat de agent de goedgekeurde specificatie implementeren, relevante controles uitvoeren en `LAB_PROGRESS.md` bijwerken.
 3. **Reviewer Agent** — laat de agent de wijzigingen onafhankelijk toetsen aan de specificatie en `LAB_REVIEW.md` invullen.
-4. **Herhaal gericht**:
+4. **Herhaal gericht**, maximaal twee verbeterlussen:
    - Bij `CHANGES REQUESTED`: geef de Builder Agent de concrete reviewbevindingen en vraag alleen die problemen op te lossen. Laat daarna de Reviewer Agent opnieuw beoordelen.
    - Als de review een onduidelijk of tegenstrijdig productcriterium blootlegt: laat Product de specificatie aanpassen, laat Builder daarop aansluiten en laat Reviewer opnieuw controleren.
    - Behoud bestaande wijzigingen; overschrijf of verwijder geen werk dat niet bij dit lab hoort.
-5. **Stop** zodra `LAB_REVIEW.md` `Status: APPROVED` meldt, alle criteria zijn gecontroleerd en de relevante validatie slaagt. Als een blokkade dat onmogelijk maakt, stop dan met de blokkade en de niet-uitgevoerde controles duidelijk vermeld.
+5. **Stop** zodra `LAB_REVIEW.md` `Status: APPROVED` meldt, alle criteria zijn gecontroleerd en de relevante validatie slaagt. Zijn na twee verbeterlussen nog problemen aanwezig, of maakt een andere blokkade dit onmogelijk, stop dan met de blokkade en de niet-uitgevoerde controles duidelijk vermeld.
 
 ## Eindantwoord
 

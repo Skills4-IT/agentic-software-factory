@@ -6,6 +6,8 @@ In dit lab laat je drie gespecialiseerde agents samenwerken aan een kleine taken
 
 **Eindresultaat:** een kleine webapp, een productspecificatie, een voortgangsrapport en een reviewrapport.
 
+Dit is het eerste lab in de cursusroute. In lab 2 onderzoek je hoe een deel van de organisatie wordt geautomatiseerd; daarvoor gebruik je een aparte, meegeleverde takenlijst en hoef je deze app niet over te zetten.
+
 ## Leerdoelen
 
 Na dit lab kun je:
@@ -75,7 +77,7 @@ De app moet met een toetsenbord te gebruiken zijn en op een smal scherm bruikbaa
 
 ### Maak een veilige oefenworkspace
 
-1. Maak een **kopie** van de volledige map `three-agent-workflow-lab`, inclusief de verborgen map `.github`. Zo blijven de originele cursusbestanden intact.
+1. Maak een **kopie** van de volledige map `01-drie-agenten-workflow`, inclusief de verborgen map `.github`. Zo blijven de originele cursusbestanden intact.
 2. Open de kopie in VS Code via **File → Open Folder**. De geopende map moet zelf de mappen `.github/agents/` en `.github/skills/` bevatten.
 3. Open Copilot Chat en controleer of je **Product Agent**, **Builder Agent** en **Reviewer Agent** kunt selecteren. De mini-app en de overdrachtsbestanden worden in deze kopie gemaakt.
 4. Lees vóór iedere goedkeuring welke bestanden of commando's een agent wil gebruiken. Gebruik geen secrets, persoonsgegevens of productiegegevens. Agentgebruik kan onder je abonnement of gebruikslimieten vallen.

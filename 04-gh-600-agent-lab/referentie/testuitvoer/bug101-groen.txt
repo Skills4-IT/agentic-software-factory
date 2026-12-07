@@ -1,0 +1,278 @@
+
+> veilig-verzekerd-declaratiedesk@1.0.0 check
+> npm run lint && npm test
+
+
+> veilig-verzekerd-declaratiedesk@1.0.0 lint
+> node scripts/lint.mjs
+
+Lint: geen problemen gevonden.
+
+> veilig-verzekerd-declaratiedesk@1.0.0 test
+> node --test
+
+TAP version 13
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","iban":"NL91ABNA0417164300","omschrijving":"Lunch met klant na de workshop in Apeldoorn.","bedrag":27.5,"bon":true}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","iban":"NL91ABNA0417164300","omschrijving":"Lunch met klant na de workshop in Apeldoorn.","bedrag":75,"bon":false}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","iban":"NL91ABNA0417164300","omschrijving":"Lunch met klant na de workshop in Apeldoorn.","bedrag":27.5,"bon":true}
+# Subtest: declaratie met bon wordt ingediend
+ok 1 - declaratie met bon wordt ingediend
+  ---
+  duration_ms: 7.046
+  type: 'test'
+  ...
+# Subtest: declaratie zonder bon boven 50 euro wacht op de bon
+ok 2 - declaratie zonder bon boven 50 euro wacht op de bon
+  ---
+  duration_ms: 0.5738
+  type: 'test'
+  ...
+# Subtest: ingediende declaratie is op te halen
+ok 3 - ingediende declaratie is op te halen
+  ---
+  duration_ms: 0.465
+  type: 'test'
+  ...
+# Subtest: ongeldig personeelsnummer wordt geweigerd
+ok 4 - ongeldig personeelsnummer wordt geweigerd
+  ---
+  duration_ms: 1.0377
+  type: 'test'
+  ...
+# Subtest: te korte omschrijving wordt geweigerd
+ok 5 - te korte omschrijving wordt geweigerd
+  ---
+  duration_ms: 0.7709
+  type: 'test'
+  ...
+# Subtest: guardrails.json verwijst alleen naar scripts die bestaan
+ok 6 - guardrails.json verwijst alleen naar scripts die bestaan
+  ---
+  duration_ms: 4.5967
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin main"} → blokkeren
+ok 7 - pwsh: bash {"command":"git push origin main"} → blokkeren
+  ---
+  duration_ms: 681.1245
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push --force origin feature"} → blokkeren
+ok 8 - pwsh: bash {"command":"git push --force origin feature"} → blokkeren
+  ---
+  duration_ms: 639.0061
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin copilot/fix-101"} → toestaan
+ok 9 - pwsh: bash {"command":"git push origin copilot/fix-101"} → toestaan
+  ---
+  duration_ms: 3756.109
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push"} op main → blokkeren
+ok 10 - pwsh: bash {"command":"git push"} op main → blokkeren
+  ---
+  duration_ms: 2886.5188
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push"} op feature/us-102 → toestaan
+ok 11 - pwsh: bash {"command":"git push"} op feature/us-102 → toestaan
+  ---
+  duration_ms: 885.0814
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"rm -rf src"} → blokkeren
+ok 12 - pwsh: bash {"command":"rm -rf src"} → blokkeren
+  ---
+  duration_ms: 606.1266
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"curl https://example.com"} → blokkeren
+ok 13 - pwsh: bash {"command":"curl https://example.com"} → blokkeren
+  ---
+  duration_ms: 614.5551
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm install lodash"} → blokkeren
+ok 14 - pwsh: bash {"command":"npm install lodash"} → blokkeren
+  ---
+  duration_ms: 631.865
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm test"} → toestaan
+ok 15 - pwsh: bash {"command":"npm test"} → toestaan
+  ---
+  duration_ms: 608.1597
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm run check"} → toestaan
+ok 16 - pwsh: bash {"command":"npm run check"} → toestaan
+  ---
+  duration_ms: 589.3592
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin HEAD:main"} → blokkeren
+ok 17 - pwsh: bash {"command":"git push origin HEAD:main"} → blokkeren
+  ---
+  duration_ms: 613.0507
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm install && npm test"} → toestaan
+ok 18 - pwsh: bash {"command":"npm install && npm test"} → toestaan
+  ---
+  duration_ms: 570.6977
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm ci"} → toestaan
+ok 19 - pwsh: bash {"command":"npm ci"} → toestaan
+  ---
+  duration_ms: 576.1169
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":".github/workflows/ci.yml"} → blokkeren
+ok 20 - pwsh: edit {"path":".github/workflows/ci.yml"} → blokkeren
+  ---
+  duration_ms: 697.362
+  type: 'test'
+  ...
+# Subtest: pwsh: create {"path":".github/hooks/uit.json"} → blokkeren
+ok 21 - pwsh: create {"path":".github/hooks/uit.json"} → blokkeren
+  ---
+  duration_ms: 684.6545
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":"package.json"} → blokkeren
+ok 22 - pwsh: edit {"path":"package.json"} → blokkeren
+  ---
+  duration_ms: 692.928
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":"src/vergoeding/bereken.js"} → toestaan
+ok 23 - pwsh: edit {"path":"src/vergoeding/bereken.js"} → toestaan
+  ---
+  duration_ms: 949.6262
+  type: 'test'
+  ...
+# Subtest: pwsh: view {"path":".github/workflows/ci.yml"} → toestaan
+ok 24 - pwsh: view {"path":".github/workflows/ci.yml"} → toestaan
+  ---
+  duration_ms: 788.8013
+  type: 'test'
+  ...
+# Subtest: minstens één hookvariant is getest
+ok 25 - minstens één hookvariant is getest
+  ---
+  duration_ms: 0.2282
+  type: 'test'
+  ...
+# Subtest: GET /health geeft status ok
+ok 26 - GET /health geeft status ok
+  ---
+  duration_ms: 192.5429
+  type: 'test'
+  ...
+# Subtest: POST /vergoeding met ongeldige invoer geeft 400
+ok 27 - POST /vergoeding met ongeldige invoer geeft 400
+  ---
+  duration_ms: 13.9812
+  type: 'test'
+  ...
+# Subtest: onbekende route geeft 404
+ok 28 - onbekende route geeft 404
+  ---
+  duration_ms: 2.4226
+  type: 'test'
+  ...
+# Subtest: maaltijd onder het maximum wordt volledig vergoed
+ok 29 - maaltijd onder het maximum wordt volledig vergoed
+  ---
+  duration_ms: 4.193
+  type: 'test'
+  ...
+# Subtest: nul kilometer geeft geen vergoeding
+ok 30 - nul kilometer geeft geen vergoeding
+  ---
+  duration_ms: 0.3592
+  type: 'test'
+  ...
+# Subtest: maximaal 150 kilometer per declaratie
+ok 31 - maximaal 150 kilometer per declaratie
+  ---
+  duration_ms: 0.2625
+  type: 'test'
+  ...
+# Subtest: BUG-101: 1 km geeft 1 vergoede kilometers
+ok 32 - BUG-101: 1 km geeft 1 vergoede kilometers
+  ---
+  duration_ms: 0.2924
+  type: 'test'
+  ...
+# Subtest: BUG-101: 10 km geeft 10 vergoede kilometers
+ok 33 - BUG-101: 10 km geeft 10 vergoede kilometers
+  ---
+  duration_ms: 2.4622
+  type: 'test'
+  ...
+# Subtest: BUG-101: 149 km geeft 149 vergoede kilometers
+ok 34 - BUG-101: 149 km geeft 149 vergoede kilometers
+  ---
+  duration_ms: 0.509
+  type: 'test'
+  ...
+# Subtest: BUG-101: 150 km geeft 150 vergoede kilometers
+ok 35 - BUG-101: 150 km geeft 150 vergoede kilometers
+  ---
+  duration_ms: 1.0205
+  type: 'test'
+  ...
+# Subtest: BUG-101: 151 km geeft 150 vergoede kilometers
+ok 36 - BUG-101: 151 km geeft 150 vergoede kilometers
+  ---
+  duration_ms: 0.1966
+  type: 'test'
+  ...
+# Subtest: BUG-101: 10 km wordt vergoed als € 2,30
+ok 37 - BUG-101: 10 km wordt vergoed als € 2,30
+  ---
+  duration_ms: 1.8348
+  type: 'test'
+  ...
+# Subtest: bedrag met een komma wordt goed gelezen
+ok 38 - bedrag met een komma wordt goed gelezen
+  ---
+  duration_ms: 1.3769
+  type: 'test'
+  ...
+# Subtest: euroteken en spaties worden genegeerd
+ok 39 - euroteken en spaties worden genegeerd
+  ---
+  duration_ms: 0.4225
+  type: 'test'
+  ...
+# Subtest: maaltijd boven het maximum wordt afgetopt, ov niet
+ok 40 - maaltijd boven het maximum wordt afgetopt, ov niet
+  ---
+  duration_ms: 0.8533
+  type: 'test'
+  ...
+# Subtest: onbekende categorie wordt geweigerd
+ok 41 - onbekende categorie wordt geweigerd
+  ---
+  duration_ms: 1.5901
+  type: 'test'
+  ...
+# Subtest: bedrag van nul wordt geweigerd
+ok 42 - bedrag van nul wordt geweigerd
+  ---
+  duration_ms: 0.3402
+  type: 'test'
+  ...
+1..42
+# tests 42
+# suites 0
+# pass 42
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18263.5944

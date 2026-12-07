@@ -1,0 +1,11 @@
+# Commits van de referentie-uitwerking, bovenop de branch oplossing van RemseyMailjard/gh-600-agent-lab
+8ba8a62 BUG-101: falende test voor vergoede kilometers (1, 10, 149, 150, 151 km)
+b9a1a90 BUG-101: vergoedeKilometers trekt geen kilometer meer af
+840d310 Plan voor #2 (US-102), na bijsturing
+26302c7 US-102: falende tests volgens plan #2
+5630908 US-102: goedkeuringsniveau na het maximum per categorie (plan #2)
+40a7eb1 INC-2291: onderzoeksrapport (geen fix)
+42fcea9 Plan voor #3 (US-103)
+a4e4f10 US-103: falende tests volgens plan #3
+7ddebca US-103: geen IBAN in logs, dubbele declaratie binnen 24 uur geeft 409 (plan #3)
+64fa669 Bewijsdossier US-103 (voorbeeld)

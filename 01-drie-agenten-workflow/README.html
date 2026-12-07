@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zelfstudielab — three-agent workflow</title>
+<style>
+:root {
+  --paper: #f6f4ef; --card: #ffffff; --ink: #1c1e23; --muted: #5a5f6b; --line: #e1dcd1; --soft: #efece5;
+  --code-bg: #1b1d22; --code-ink: #e9e7e1; --mark-bg: #fde68a; --mark-ink: #3b2a00;
+  --product: #4338ca; --product-soft: #eef0ff;
+  --builder: #b45309; --builder-soft: #fff4e6;
+  --reviewer: #0f766e; --reviewer-soft: #e7f6f3;
+  --human: #6b21a8; --human-soft: #f5edfc;
+  --ok: #15803d; --warn: #b91c1c;
+  --radius: 10px;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  --sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, "SF Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14161a; --card: #1d2026; --ink: #ecebe6; --muted: #a3a8b3; --line: #2e323b; --soft: #252932;
+    --code-bg: #0e1013; --code-ink: #e9e7e1; --mark-bg: #facc15; --mark-ink: #1c1400;
+    --product: #a5b4fc; --product-soft: #23264a; --builder: #fbbf77; --builder-soft: #3a2a17;
+    --reviewer: #5eead4; --reviewer-soft: #12332f; --human: #d8b4fe; --human-soft: #2f2140;
+    --ok: #4ade80; --warn: #fca5a5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14161a; --card: #1d2026; --ink: #ecebe6; --muted: #a3a8b3; --line: #2e323b; --soft: #252932;
+  --code-bg: #0e1013; --code-ink: #e9e7e1; --mark-bg: #facc15; --mark-ink: #1c1400;
+  --product: #a5b4fc; --product-soft: #23264a; --builder: #fbbf77; --builder-soft: #3a2a17;
+  --reviewer: #5eead4; --reviewer-soft: #12332f; --human: #d8b4fe; --human-soft: #2f2140;
+  --ok: #4ade80; --warn: #fca5a5; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body.present { font-size: 1.22rem; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--product); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--product); }
+code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: .1em .35em; border-radius: 4px; overflow-wrap: anywhere; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.2; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+
+/* ---------- top bar ---------- */
+.topbar {
+  position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;
+  padding: .7rem 1.25rem; background: color-mix(in srgb, var(--paper) 88%, transparent);
+  backdrop-filter: blur(8px); border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; flex-direction: column; margin-right: auto; min-width: 0; }
+.brand small { color: var(--muted); font-size: .78rem; letter-spacing: .04em; text-transform: uppercase; }
+.brand strong { font-family: var(--serif); font-size: 1.1rem; }
+.tools { display: flex; gap: .4rem; flex-wrap: wrap; }
+.btn {
+  font: inherit; font-size: .88rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem;
+  padding: .42rem .8rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink);
+}
+.btn:hover { border-color: var(--muted); }
+.btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.btn svg { width: 1em; height: 1em; flex: none; }
+
+/* ---------- layout ---------- */
+.layout { display: grid; grid-template-columns: 272px minmax(0, 1fr); max-width: 1320px; margin: 0 auto; }
+body.present .layout { grid-template-columns: minmax(0, 1fr); }
+body.present .rail { display: none; }
+.rail { position: sticky; top: 64px; align-self: start; height: calc(100vh - 64px); overflow-y: auto; padding: 1.25rem 1rem 2rem 1.25rem; border-right: 1px solid var(--line); }
+.rail h2 { font-family: var(--sans); font-size: .75rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin: 0 0 .6rem; font-weight: 600; }
+.steps { list-style: none; margin: 0 0 1.5rem; padding: 0; display: grid; gap: 2px; }
+.steps button {
+  width: 100%; text-align: left; font: inherit; font-size: .9rem; cursor: pointer;
+  display: grid; grid-template-columns: 1.6rem 1fr auto; align-items: center; gap: .55rem;
+  padding: .42rem .55rem; border-radius: 8px; border: 1px solid transparent; background: none; color: var(--ink);
+}
+.steps button:hover { background: var(--soft); }
+.steps button[aria-current="step"] { background: var(--card); border-color: var(--line); box-shadow: 0 1px 2px rgb(0 0 0 / .05); font-weight: 600; }
+.steps .num { width: 1.6rem; height: 1.6rem; border-radius: 50%; display: grid; place-items: center; font-size: .78rem; font-weight: 700; background: var(--soft); color: var(--muted); }
+.steps [data-role="product"] .num { background: var(--product-soft); color: var(--product); }
+.steps [data-role="builder"] .num { background: var(--builder-soft); color: var(--builder); }
+.steps [data-role="reviewer"] .num { background: var(--reviewer-soft); color: var(--reviewer); }
+.steps [data-role="human"] .num { background: var(--human-soft); color: var(--human); }
+.steps .done-mark { font-size: .8rem; color: var(--ok); font-weight: 700; }
+.group-label { font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: .7rem .55rem .2rem; list-style: none; }
+
+.progress { border: 1px solid var(--line); background: var(--card); border-radius: var(--radius); padding: .9rem; }
+.progress .count { font-family: var(--serif); font-size: 1.7rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.progress .sub { font-size: .8rem; color: var(--muted); margin: .15rem 0 .6rem; }
+.bar { height: 8px; border-radius: 99px; background: var(--soft); overflow: hidden; margin-bottom: .75rem; }
+.bar > i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: inherit; transition: width .3s ease; }
+.progress .btn { width: 100%; justify-content: center; }
+.keys { margin-top: 1.25rem; font-size: .78rem; color: var(--muted); }
+.keys kbd { font-family: var(--mono); font-size: .72rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 .3rem; background: var(--card); }
+
+main { padding: 1.5rem clamp(1rem, 3vw, 2.75rem) 6rem; min-width: 0; }
+body.present main { max-width: 1100px; margin: 0 auto; }
+
+/* ---------- flow diagram ---------- */
+.flow-wrap { overflow-x: auto; overflow-y: hidden; margin: 0 0 1.5rem; padding: 6px 2px 1rem; }
+.flow { display: grid; grid-template-columns: repeat(9, minmax(84px, 1fr)); gap: .55rem 1rem; min-width: 900px; position: relative; }
+.node {
+  position: relative; padding: .5rem .45rem; border-radius: 9px; border: 1.5px solid var(--line); background: var(--card);
+  font-size: .76rem; line-height: 1.3; text-align: center; color: var(--muted); transition: all .25s ease;
+  display: grid; place-items: center; min-height: 3.4rem;
+}
+.node b { display: block; color: var(--ink); font-weight: 600; font-size: .79rem; }
+.node:not([data-node="done"])::after { content: ""; position: absolute; right: -.95rem; top: 50%; width: .85rem; height: 1.5px; background: var(--line); }
+.node:not([data-node="done"])::before { content: ""; position: absolute; right: -.98rem; top: calc(50% - 4px); border: 4px solid transparent; border-left: 6px solid var(--line); border-right: 0; }
+.node.artifact b { font-family: var(--mono); font-size: .72rem; }
+.node.human { border-style: dashed; }
+.node.active { color: var(--ink); transform: translateY(-2px); box-shadow: 0 4px 14px rgb(0 0 0 / .08); }
+.node.active[data-role="product"]  { border-color: var(--product);  background: var(--product-soft); }
+.node.active[data-role="builder"]  { border-color: var(--builder);  background: var(--builder-soft); }
+.node.active[data-role="reviewer"] { border-color: var(--reviewer); background: var(--reviewer-soft); }
+.node.active[data-role="human"]    { border-color: var(--human);    background: var(--human-soft); }
+.loop {
+  grid-column: 5 / 9; grid-row: 2; position: relative; height: 2.3rem; border: 1.5px dashed var(--line); border-top: 0;
+  border-radius: 0 0 14px 14px; margin: 0 3rem; display: grid; place-items: end center; font-size: .74rem; color: var(--muted); transition: all .25s ease;
+}
+.loop span { background: var(--paper); padding: 0 .5rem; transform: translateY(.55rem); font-family: var(--mono); }
+.loop::before { content: ""; position: absolute; left: -5px; top: -2px; border: 5px solid transparent; border-bottom: 7px solid var(--line); border-top: 0; }
+.loop.active { border-color: var(--warn); color: var(--warn); }
+.loop.active::before { border-bottom-color: var(--warn); }
+
+/* ---------- sections ---------- */
+.step-head { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; margin-bottom: .25rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .78rem; font-weight: 600; padding: .18rem .6rem; border-radius: 99px; background: var(--soft); color: var(--muted); }
+.chip.product { background: var(--product-soft); color: var(--product); }
+.chip.builder { background: var(--builder-soft); color: var(--builder); }
+.chip.reviewer { background: var(--reviewer-soft); color: var(--reviewer); }
+.chip.human { background: var(--human-soft); color: var(--human); }
+section h1 { font-size: clamp(1.75rem, 3.2vw, 2.5rem); margin: .2rem 0 1rem; }
+section h2 { font-size: 1.35rem; margin: 2rem 0 .7rem; }
+section h3 { font-size: 1.1rem; margin: 1.5rem 0 .5rem; }
+.lead { font-size: 1.12rem; max-width: 68ch; }
+.prose { max-width: 72ch; }
+ul.prose, ol.prose { padding-left: 1.3rem; }
+ul.prose li, ol.prose li { margin: .25rem 0; }
+section:focus { outline: none; }
+
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: .75rem; margin: 1.25rem 0; }
+.fact { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .8rem 1rem; }
+.fact span { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+
+.goals { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: .6rem; max-width: 90ch; }
+.goals li { background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: .7rem .9rem .7rem 2.4rem; position: relative; }
+.goals li::before { content: "→"; position: absolute; left: .9rem; color: var(--human); font-weight: 700; }
+
+.roles { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .9rem; margin: 1rem 0; }
+.role { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: var(--radius); padding: 1rem 1.1rem; }
+.role h3 { margin: 0 0 .25rem; color: var(--c); font-size: 1.15rem; }
+.role p { margin: .3rem 0; font-size: .93rem; }
+.role .art { font-size: .82rem; color: var(--muted); }
+.role.product { --c: var(--product); } .role.builder { --c: var(--builder); } .role.reviewer { --c: var(--reviewer); }
+
+.req { counter-reset: r; list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: .7rem; max-width: 90ch; }
+.req li { counter-increment: r; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: .9rem 1rem; font-size: 1.02rem; }
+.req li::before { content: counter(r); display: block; font-family: var(--serif); font-size: 1.6rem; color: var(--product); line-height: 1; margin-bottom: .35rem; }
+
+.callout { border-left: 4px solid var(--c, var(--muted)); background: var(--cs, var(--soft)); padding: .85rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; margin: 1.1rem 0; max-width: 78ch; }
+.callout > :first-child { margin-top: 0; } .callout > :last-child { margin-bottom: 0; }
+.callout .label { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--c, var(--muted)); margin-bottom: .2rem; }
+.callout.human { --c: var(--human); --cs: var(--human-soft); }
+.callout.expect { --c: var(--ok); --cs: color-mix(in srgb, var(--ok) 9%, var(--card)); }
+.callout.warn { --c: var(--warn); --cs: color-mix(in srgb, var(--warn) 8%, var(--card)); }
+
+/* checkpoint */
+.checkpoint { display: grid; grid-template-columns: auto 1fr; gap: .8rem; align-items: start; border: 1.5px dashed var(--human); background: var(--human-soft); border-radius: var(--radius); padding: .9rem 1.1rem; margin: 1.5rem 0; max-width: 78ch; }
+.checkpoint input { width: 1.3rem; height: 1.3rem; margin-top: .15rem; accent-color: var(--ok); cursor: pointer; }
+.checkpoint label { cursor: pointer; }
+.checkpoint .label { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--human); }
+.checkpoint:has(input:checked) { border-style: solid; border-color: var(--ok); background: color-mix(in srgb, var(--ok) 9%, var(--card)); }
+.checkpoint:has(input:checked) .label { color: var(--ok); }
+.checkpoint:has(input:checked) .label::after { content: " · afgevinkt"; }
+
+/* prompt blocks */
+.prompt { margin: 1rem 0 1.25rem; border-radius: var(--radius); overflow: hidden; background: var(--code-bg); color: var(--code-ink); max-width: 86ch; box-shadow: 0 1px 0 rgb(0 0 0 / .04), 0 8px 24px -14px rgb(0 0 0 / .35); }
+.prompt-bar { display: flex; align-items: center; gap: .6rem; padding: .5rem .6rem .5rem 1rem; border-bottom: 1px solid rgb(255 255 255 / .08); font-size: .8rem; }
+.prompt-bar .who { display: inline-flex; align-items: center; gap: .45rem; color: #b7b5ae; margin-right: auto; }
+.prompt-bar .dot { width: .6rem; height: .6rem; border-radius: 50%; background: var(--d, #e9e7e1); }
+.prompt[data-role="product"]  { --d: #a5b4fc; }
+.prompt[data-role="builder"]  { --d: #fbbf77; }
+.prompt[data-role="reviewer"] { --d: #5eead4; }
+.copy { font: inherit; font-size: .8rem; cursor: pointer; display: inline-flex; align-items: center; gap: .35rem; border: 1px solid rgb(255 255 255 / .18); background: rgb(255 255 255 / .06); color: #f3f1ea; border-radius: 6px; padding: .3rem .65rem; min-width: 6.4rem; justify-content: center; }
+.copy:hover { background: rgb(255 255 255 / .14); }
+.copy.done { border-color: #4ade80; color: #bbf7d0; }
+.prompt pre { margin: 0; padding: 1rem 1.15rem 1.15rem; font-family: var(--mono); font-size: .88rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+.slot { background: var(--mark-bg); color: var(--mark-ink); border-radius: 3px; padding: 0 .2em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.slot.filled { background: color-mix(in srgb, #4ade80 28%, transparent); color: #dcfce7; }
+
+/* forms & tables */
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; margin: 1rem 0; max-width: 86ch; }
+.panel h3 { margin-top: 0; font-family: var(--sans); font-size: .95rem; font-weight: 700; }
+.panel .hint { font-size: .85rem; color: var(--muted); margin: -.25rem 0 .8rem; }
+select, input[type="text"], textarea { font: inherit; font-size: .9rem; color: var(--ink); background: var(--paper); border: 1px solid var(--line); border-radius: 7px; padding: .35rem .5rem; }
+select { min-width: 9.5rem; }
+select[data-v="ok"] { border-color: var(--ok); color: var(--ok); font-weight: 600; }
+select[data-v="fail"] { border-color: var(--warn); color: var(--warn); font-weight: 600; }
+.field { display: grid; gap: .3rem; margin-top: .8rem; }
+.field label { font-size: .9rem; }
+.field input, .field textarea { width: 100%; }
+textarea { resize: vertical; min-height: 3.2rem; }
+
+.checklist { list-style: none; padding: 0; margin: .75rem 0; display: grid; gap: .45rem; max-width: 82ch; }
+.checklist li { display: grid; grid-template-columns: auto 1fr; gap: .7rem; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: .65rem .85rem; }
+.checklist input { width: 1.15rem; height: 1.15rem; margin-top: .22rem; accent-color: var(--ok); }
+.checklist li:has(input:checked) { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); }
+.checklist li:has(input:checked) label { color: var(--muted); }
+.checklist label { cursor: pointer; }
+
+table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--card); border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); }
+th, td { text-align: left; padding: .65rem .85rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--soft); }
+tr:last-child td { border-bottom: 0; }
+td select { width: 100%; }
+.table-wrap { overflow-x: auto; margin: 1rem 0; max-width: 100ch; }
+
+ol.questions { counter-reset: q; list-style: none; padding: 0; display: grid; gap: .7rem; max-width: 82ch; }
+ol.questions li { counter-increment: q; display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .6rem; align-items: baseline; background: var(--card); border: 1px solid var(--line); border-radius: 9px; padding: .8rem 1rem; }
+ol.questions li::before { content: counter(q); font-family: var(--serif); font-size: 1.4rem; color: var(--human); font-weight: 600; grid-row: span 2; }
+ol.questions .q { font-size: 1.05rem; }
+ol.questions textarea { width: 100%; margin-top: .4rem; }
+
+.pager { display: flex; justify-content: space-between; gap: 1rem; margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--line); max-width: 86ch; }
+.pager .btn { padding: .6rem 1rem; display: block; text-align: left; }
+.pager .btn span { display: block; font-size: .72rem; opacity: .7; }
+.pager .next { margin-left: auto; text-align: right; }
+.pager .btn[disabled] { visibility: hidden; }
+
+.toast { position: fixed; left: 50%; bottom: 1.5rem; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; background: var(--ink); color: var(--paper); padding: .55rem 1rem; border-radius: 8px; font-size: .88rem; transition: all .2s ease; z-index: 50; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rail { position: static; height: auto; border-right: 0; border-bottom: 1px solid var(--line); padding: 1rem; }
+  .steps { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .group-label { grid-column: 1 / -1; }
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media print {
+  .topbar, .rail, .pager, .copy, .flow-wrap, .toast, [data-noprint] { display: none !important; }
+  .layout { display: block; } main { padding: 0; }
+  section[hidden] { display: block !important; }
+  section { break-before: page; } section:first-of-type { break-before: auto; }
+  .prompt { box-shadow: none; border: 1px solid #999; background: #fff; color: #000; }
+  .slot, .slot.filled { background: #fde68a; color: #000; }
+  body { background: #fff; }
+}
+code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, "liga" 0; }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <small><a href="../README.html" style="color:inherit">← Cursusoverzicht</a> · Lab 01 · Zelfstudie</small>
+    <strong>Three-agent workflow</strong>
+  </div>
+  <div class="tools">
+    <button class="btn" id="presentBtn" type="button" aria-pressed="false" title="Grotere tekst, zonder zijbalk (toets P)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      Focusmodus
+    </button>
+    <button class="btn" id="themeBtn" type="button" title="Wissel licht/donker thema">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span id="themeLabel">Thema</span>
+    </button>
+    <button class="btn" id="printBtn" type="button" title="Druk het volledige lab af">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M8 14h8v7H8z"/></svg>
+      Afdrukken
+    </button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="rail" aria-label="Labonderdelen">
+    <h2>Onderdelen</h2>
+    <ol class="steps" id="stepList"></ol>
+
+    <h2>Voortgang</h2>
+    <div class="progress">
+      <div class="count" id="progCount">0 / 0</div>
+      <div class="sub">controlepunten afgevinkt · ±45–75 min</div>
+      <div class="bar" aria-hidden="true"><i id="progBar"></i></div>
+      <button class="btn" type="button" id="resetAll">Alles wissen</button>
+    </div>
+
+    <p class="keys"><kbd>←</kbd> <kbd>→</kbd> vorige/volgende · <kbd>P</kbd> focusmodus</p>
+  </nav>
+
+  <main id="main">
+    <div class="flow-wrap" aria-hidden="true">
+      <div class="flow" id="flow">
+        <div class="node human" data-node="brief" data-role="human"><span><b>Cursist</b>opdracht</span></div>
+        <div class="node" data-node="product" data-role="product"><span><b>Product Agent</b>specificeert</span></div>
+        <div class="node artifact" data-node="spec" data-role="product"><span><b>LAB_SPEC.md</b>criteria</span></div>
+        <div class="node human" data-node="approve" data-role="human"><span><b>Cursist</b>specificatie goedkeuren</span></div>
+        <div class="node" data-node="builder" data-role="builder"><span><b>Builder Agent</b>bouwt</span></div>
+        <div class="node artifact" data-node="progress" data-role="builder"><span><b>App + LAB_<wbr>PROGRESS.md</b></span></div>
+        <div class="node" data-node="reviewer" data-role="reviewer"><span><b>Reviewer Agent</b>toetst</span></div>
+        <div class="node artifact" data-node="review" data-role="reviewer"><span><b>LAB_<wbr>REVIEW.md</b></span></div>
+        <div class="node human" data-node="done" data-role="human"><span><b>Cursist</b>eindcontrole</span></div>
+        <div class="loop" data-node="loop"><span>Wijzigingen nodig → terug naar Builder</span></div>
+      </div>
+    </div>
+
+    <!-- ============ Introductie ============ -->
+    <section data-title="Introductie" data-num="i" data-group="Start" data-flow="" tabindex="-1" aria-labelledby="h-intro">
+      <div class="step-head"><span class="eyebrow">Zelfstudielab</span></div>
+      <h1 id="h-intro">Three-agent workflow</h1>
+      <p class="lead">In dit lab laat je drie gespecialiseerde agents samenwerken aan een kleine takenlijst. Jij bent de coördinator: je controleert de specificatie, start elke agent en draagt de resultaten handmatig over. Zo ervaar je hoe een review en een eventuele verbeterlus werken.</p>
+
+      <div class="facts">
+        <div class="fact"><span>Tijdsduur</span>ongeveer 45–75 minuten</div>
+        <div class="fact"><span>Eindresultaat</span>een kleine webapp, een productspecificatie, een voortgangsrapport en een reviewrapport</div>
+      </div>
+
+      <p class="prose">Dit is het eerste lab in de cursusroute. In lab 2 onderzoek je hoe een deel van de organisatie wordt geautomatiseerd; daarvoor gebruik je een aparte, meegeleverde takenlijst en hoef je deze app niet over te zetten.</p>
+
+      <h2>Leerdoelen</h2>
+      <p class="prose">Na dit lab kun je:</p>
+      <ul class="goals">
+        <li>een softwareopdracht opdelen in product-, bouw- en reviewwerk;</li>
+        <li>het verschil uitleggen tussen een agentrol en een herbruikbare skill;</li>
+        <li>werk tussen agents overdragen via expliciete bestanden;</li>
+        <li>acceptatiecriteria gebruiken om een implementatie te beoordelen;</li>
+        <li>reviewbevindingen vertalen naar een gerichte verbeterlus;</li>
+        <li>uitleggen welke beslissingen bij jou als mens blijven.</li>
+      </ul>
+    </section>
+
+    <!-- ============ Theorie ============ -->
+    <section data-title="Theorie" data-num="T" data-flow="brief product spec approve builder progress reviewer review done loop" tabindex="-1" aria-labelledby="h-theory" hidden>
+      <div class="step-head"><span class="eyebrow">Achtergrond</span></div>
+      <h1 id="h-theory">Een vaste multi-agent workflow</h1>
+      <p class="prose">Een <strong>multi-agent workflow</strong> is een manier om werk te verdelen tussen agents met verschillende verantwoordelijkheden. In dit lab staan de rollen en de volgorde vooraf vast:</p>
+
+      <div class="roles">
+        <article class="role product"><h3>1 · Product Agent</h3><p>Specificeert het probleem en de acceptatiecriteria.</p></article>
+        <article class="role builder"><h3>2 · Builder Agent</h3><p>Implementeert de oplossing aan de hand van die criteria.</p></article>
+        <article class="role reviewer"><h3>3 · Reviewer Agent</h3><p>Controleert onafhankelijk of de oplossing eraan voldoet.</p></article>
+      </div>
+
+      <p class="prose">De agents delen hun werk via bestanden in dezelfde workspace. Jij controleert de resultaten en selecteert de volgende agent; de agents draaien dus niet vanzelf als een geautomatiseerde keten. Het schema bovenaan deze pagina laat die route zien.</p>
+
+      <h2>Agent versus skill</h2>
+      <p class="prose">Een <strong>agent</strong> beschrijft de rol en verantwoordelijkheid: <em>wie doet wat?</em> Een <strong>skill</strong> is een herbruikbare werkwijze: <em>hoe pak je een bepaalde taak aan?</em></p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col">Agent</th><th scope="col">Lokale skill</th><th scope="col">Toepassing</th></tr></thead>
+          <tbody>
+            <tr><td>Product</td><td><code>defining-acceptance-criteria</code></td><td>Maakt eisen afgebakend en toetsbaar.</td></tr>
+            <tr><td>Builder</td><td><code>accessible-mini-app</code></td><td>Helpt bij toegankelijk bouwen en controleren.</td></tr>
+            <tr><td>Reviewer</td><td><code>evidence-based-review</code></td><td>Onderbouwt reviewbevindingen met bewijs.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="prose">De agentprofielen staan in <code>.github/agents/</code> en de skills in <code>.github/skills/</code>. Voor dit lab hoef je geen externe skills te installeren.</p>
+
+      <h2>Workflow versus agent factory</h2>
+      <p class="prose">Dit is een <strong>vaste workflow</strong>, geen volledige agent factory. Jij start de rollen, volgt de voortgang en beslist wanneer de volgende stap begint. Een agent factory kan daarnaast bijvoorbeeld agents automatisch selecteren of aansturen, werk verdelen en de voortgang beheren. Ook daar blijven menselijke controles belangrijk.</p>
+    </section>
+
+    <!-- ============ Opdracht ============ -->
+    <section data-title="De opdracht" data-num="O" data-flow="brief" tabindex="-1" aria-labelledby="h-task" hidden>
+      <div class="step-head"><span class="eyebrow">Wat je bouwt</span></div>
+      <h1 id="h-task">De opdracht</h1>
+      <p class="prose">Bouw een kleine, responsive takenlijst-webapp. Een gebruiker moet:</p>
+      <ol class="req">
+        <li>een taak kunnen toevoegen;</li>
+        <li>een taak als afgerond kunnen markeren en weer open kunnen zetten;</li>
+        <li>een taak kunnen verwijderen;</li>
+        <li>taken na het herladen van de pagina terugzien.</li>
+      </ol>
+      <div class="callout human">
+        <span class="label">Randvoorwaarden</span>
+        <p>De app moet met een toetsenbord te gebruiken zijn en op een smal scherm bruikbaar blijven. Houd de oplossing klein: voeg geen backend, accounts of onnodige dependencies toe.</p>
+      </div>
+    </section>
+
+    <!-- ============ Voorbereiding ============ -->
+    <section data-title="Voorbereiding" data-num="0" data-role="human" data-group="Werken" data-flow="" tabindex="-1" aria-labelledby="h-prep" hidden>
+      <div class="step-head"><span class="eyebrow">Benodigdheden en voorbereiding</span></div>
+      <h1 id="h-prep">Voorbereiding</h1>
+      <h2>Benodigdheden</h2>
+      <ul class="prose">
+        <li>VS Code met GitHub Copilot Chat, toegang tot agentmodus en beschikbare custom agents.</li>
+        <li>Een browser en, afhankelijk van de gekozen app-setup, de benodigde lokale ontwikkeltools. Laat Builder uitleggen welke commando's nodig zijn.</li>
+        <li>Basiskennis van bestanden openen, prompts plakken en een terminal gebruiken.</li>
+      </ul>
+
+      <h2>Maak een veilige oefenworkspace</h2>
+      <ul class="checklist">
+        <li><input type="checkbox" id="prep1"><label for="prep1">Maak een <strong>kopie</strong> van de volledige map <code>01-drie-agenten-workflow</code>, inclusief de verborgen map <code>.github</code>. Zo blijven de originele cursusbestanden intact.</label></li>
+        <li><input type="checkbox" id="prep2"><label for="prep2">Open de kopie in VS Code via <strong>File → Open Folder</strong>. De geopende map moet zelf de mappen <code>.github/agents/</code> en <code>.github/skills/</code> bevatten.</label></li>
+        <li><input type="checkbox" id="prep3"><label for="prep3">Open Copilot Chat en controleer of je <strong>Product Agent</strong>, <strong>Builder Agent</strong> en <strong>Reviewer Agent</strong> kunt selecteren. De mini-app en de overdrachtsbestanden worden in deze kopie gemaakt.</label></li>
+        <li><input type="checkbox" id="prep4"><label for="prep4">Lees vóór iedere goedkeuring welke bestanden of commando's een agent wil gebruiken. Gebruik geen secrets, persoonsgegevens of productiegegevens. Agentgebruik kan onder je abonnement of gebruikslimieten vallen.</label></li>
+      </ul>
+
+      <div class="checkpoint">
+        <input type="checkbox" id="cp-prep" data-progress>
+        <label for="cp-prep"><span class="label">Controlepunt</span>Je werkt in de kopie en kunt de drie agentprofielen vinden. Verschijnt een agent niet, kijk dan bij <a href="#" data-goto="Problemen oplossen">Problemen oplossen</a>.</label>
+      </div>
+    </section>
+
+    <!-- ============ Stap 1 ============ -->
+    <section data-title="Product: specificatie" data-num="1" data-role="product" data-flow="product spec approve" tabindex="-1" aria-labelledby="h-s1" hidden>
+      <div class="step-head"><span class="eyebrow">Stap 1 van 5</span><span class="chip product">Product Agent</span></div>
+      <h1 id="h-s1">Product schrijft de specificatie</h1>
+      <p class="prose">Selecteer <strong>Product Agent</strong> in Copilot Chat. Plak:</p>
+      <div class="prompt" data-role="product">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Product Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Lees README.md en LOOP_PROMPT.md en inspecteer deze workspace. Maak LAB_SPEC.md voor de takenlijst uit de labopdracht. Pas de skill defining-acceptance-criteria toe. Beschrijf het doel, de scope en non-goals, genummerde en controleerbare acceptatiecriteria, en de verwachtingen voor toegankelijkheid en responsive gedrag. Vermeld bestaande validatiecommando's alleen als je die kunt vinden. Implementeer nog niets.</pre>
+      </div>
+
+      <h2>Beoordeel <code>LAB_SPEC.md</code> zelf</h2>
+      <ul class="checklist">
+        <li><input type="checkbox" id="s1a"><label for="s1a">Staan toevoegen, afronden/heropenen, verwijderen en bewaren na herladen erin?</label></li>
+        <li><input type="checkbox" id="s1b"><label for="s1b">Kun je elk criterium controleren met een concrete handeling of test?</label></li>
+        <li><input type="checkbox" id="s1c"><label for="s1c">Zijn toetsenbordgebruik en een smal scherm meegenomen?</label></li>
+        <li><input type="checkbox" id="s1d"><label for="s1d">Is de scope klein en ontbreken backend en accounts?</label></li>
+      </ul>
+
+      <h3>Ontbreekt er iets?</h3>
+      <p class="prose">Vraag Product om de specificatie aan te passen. Bijvoorbeeld:</p>
+      <div class="panel">
+        <div class="field" style="margin-top:0">
+          <label for="missingInput">Ontbrekend gedrag</label>
+          <input type="text" id="missingInput" data-slot="missing" placeholder="bijv. een lege taak mag niet worden toegevoegd" autocomplete="off">
+        </div>
+      </div>
+      <div class="prompt" data-role="product">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Correctieprompt · Product Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Werk LAB_SPEC.md bij met een controleerbaar criterium voor <span class="slot" data-slot-target="missing" data-placeholder="[beschrijf het ontbrekende gedrag]">[beschrijf het ontbrekende gedrag]</span>. Verander de overige scope niet en schrijf nog geen applicatiecode.</pre>
+      </div>
+
+      <div class="checkpoint">
+        <input type="checkbox" id="cp-s1" data-progress>
+        <label for="cp-s1"><span class="label">Controlepunt</span>Je hebt <code>LAB_SPEC.md</code> gelezen en goedgekeurd voordat Builder begint. Bij onduidelijkheid neem jij een beslissing of vraag je om verduidelijking.</label>
+      </div>
+    </section>
+
+    <!-- ============ Stap 2 ============ -->
+    <section data-title="Builder: implementatie" data-num="2" data-role="builder" data-flow="builder progress" tabindex="-1" aria-labelledby="h-s2" hidden>
+      <div class="step-head"><span class="eyebrow">Stap 2 van 5</span><span class="chip builder">Builder Agent</span></div>
+      <h1 id="h-s2">Builder implementeert de app</h1>
+      <p class="prose">Selecteer <strong>Builder Agent</strong> en plak:</p>
+      <div class="prompt" data-role="builder">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Builder Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Lees de goedgekeurde LAB_SPEC.md en implementeer de takenlijst binnen deze oefenworkspace. Pas de skill accessible-mini-app toe. Gebruik een minimale setup en voeg geen backend, accounts of onnodige dependencies toe. Voeg waar passend gerichte tests toe en voer relevante bestaande controles uit. Werk LAB_PROGRESS.md bij met gewijzigde bestanden, afgeronde criteria, de daadwerkelijk uitgevoerde controles en eventuele blokkades. Geef ook aan hoe ik de app lokaal start. Bewerk LAB_REVIEW.md niet.</pre>
+      </div>
+
+      <h2>Controleer handmatig</h2>
+      <p class="prose">Lees <code>LAB_PROGRESS.md</code> en volg de door Builder gegeven startinstructies. Vul per scenario in wat je zelf hebt waargenomen; laat "niet getest" staan als je het niet hebt uitgevoerd.</p>
+      <div class="table-wrap">
+        <table id="scenarioTable">
+          <thead><tr><th scope="col">Scenario</th><th scope="col">Verwacht resultaat</th><th scope="col" style="width:11rem">Jouw resultaat</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="field" style="margin-top:0">
+          <label for="obsNote">Wat heb je <strong>niet</strong> kunnen uitvoeren, of wat viel op?</label>
+          <textarea id="obsNote" placeholder="bijv. smal scherm niet getest; na herladen was de lijst leeg"></textarea>
+        </div>
+      </div>
+      <p class="prose">Als de app niet start, geef Builder de concrete foutmelding en vraag om een gerichte oplossing.</p>
+
+      <div class="checkpoint">
+        <input type="checkbox" id="cp-s2" data-progress>
+        <label for="cp-s2"><span class="label">Controlepunt</span>De app draait, je hebt de scenario's geprobeerd en <code>LAB_PROGRESS.md</code> vermeldt eerlijk welke checks zijn uitgevoerd en welke niet.</label>
+      </div>
+    </section>
+
+    <!-- ============ Stap 3 ============ -->
+    <section data-title="Reviewer: beoordeling" data-num="3" data-role="reviewer" data-flow="reviewer review" tabindex="-1" aria-labelledby="h-s3" hidden>
+      <div class="step-head"><span class="eyebrow">Stap 3 van 5</span><span class="chip reviewer">Reviewer Agent</span></div>
+      <h1 id="h-s3">Reviewer beoordeelt onafhankelijk</h1>
+      <p class="prose">Selecteer <strong>Reviewer Agent</strong>. Plak:</p>
+      <div class="prompt" data-role="reviewer">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Reviewer Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Review de implementatie tegen alle criteria in LAB_SPEC.md. Pas de skill evidence-based-review toe. Inspecteer de relevante code en tests en voer bestaande controles uit als dat praktisch is. Werk LAB_REVIEW.md bij met status, concrete bevindingen, bewijs, uitgevoerde checks en criteria die je niet kon verifiëren. Wijzig de app en LAB_SPEC.md niet.</pre>
+      </div>
+
+      <p class="prose">Deel je eigen handmatige testresultaten alleen als je ze echt hebt uitgevoerd. Vermeld ook de beperkingen, bijvoorbeeld dat je geen toetsenbordtest kon doen. Dit bericht is samengesteld uit wat je in stap 2 hebt ingevuld:</p>
+      <div class="prompt">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Optioneel vervolgbericht · jouw waarnemingen</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Mijn daadwerkelijk uitgevoerde handmatige controles en resultaten: <span class="slot" data-slot-target="obs" data-placeholder="[vul in stap 2 je eigen waarnemingen in; vermeld ook wat niet is getest]">[vul in stap 2 je eigen waarnemingen in; vermeld ook wat niet is getest]</span></pre>
+      </div>
+
+      <h2>Open <code>LAB_REVIEW.md</code> en controleer</h2>
+      <ul class="checklist">
+        <li><input type="checkbox" id="s3a"><label for="s3a"><code>Status: CHANGES REQUESTED</code> betekent dat er een probleem of onvoldoende bewijs is.</label></li>
+        <li><input type="checkbox" id="s3b"><label for="s3b"><code>Status: APPROVED</code> is alleen passend als de criteria voldoende zijn gecontroleerd en er geen blokkerende bevindingen zijn.</label></li>
+        <li><input type="checkbox" id="s3c"><label for="s3c">Bevindingen beschrijven waar het probleem zit, wat de impact is en wat er moet worden aangepast.</label></li>
+      </ul>
+
+      <div class="checkpoint">
+        <input type="checkbox" id="cp-s3" data-progress>
+        <label for="cp-s3"><span class="label">Controlepunt</span>Je begrijpt het oordeel en kunt onderscheid maken tussen daadwerkelijk uitgevoerde checks en conclusies op basis van code-inspectie. Een agentoordeel is geen vervanging voor je eigen controle.</label>
+      </div>
+    </section>
+
+    <!-- ============ Stap 4 ============ -->
+    <section data-title="Verbeteren en opnieuw reviewen" data-num="4" data-role="builder" data-flow="builder progress reviewer review loop" tabindex="-1" aria-labelledby="h-s4" hidden>
+      <div class="step-head"><span class="eyebrow">Stap 4 van 5</span><span class="chip builder">Builder Agent</span><span class="chip reviewer">Reviewer Agent</span></div>
+      <h1 id="h-s4">Verbeter en review opnieuw</h1>
+      <p class="prose">Als de Reviewer <code>CHANGES REQUESTED</code> meldt, selecteer je opnieuw <strong>Builder Agent</strong>:</p>
+      <div class="prompt" data-role="builder">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Builder Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Lees LAB_REVIEW.md en los de concrete bevindingen binnen de bestaande scope op. Werk LAB_PROGRESS.md bij, voeg waar passend gerichte tests toe en voer relevante controles opnieuw uit. Meld exact wat je hebt uitgevoerd en welke blokkades overblijven. Bewerk LAB_REVIEW.md niet.</pre>
+      </div>
+      <p class="prose">Selecteer daarna <strong>Reviewer Agent</strong>:</p>
+      <div class="prompt" data-role="reviewer">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Reviewer Agent</span><button class="copy" type="button">Kopieer</button></div>
+        <pre>Review opnieuw tegen LAB_SPEC.md en controleer de eerdere bevindingen in LAB_REVIEW.md. Werk LAB_REVIEW.md bij met de actuele status, het bewijs, de uitgevoerde checks en wat nog niet geverifieerd is. Wijzig de app en de specificatie niet.</pre>
+      </div>
+
+      <div class="callout human">
+        <span class="label">Onduidelijk productcriterium?</span>
+        <p>Als de review een onduidelijk of tegenstrijdig productcriterium blootlegt, laat je eerst Product de specificatie verduidelijken. Keur die wijziging zelf goed voordat Builder en Reviewer verdergaan.</p>
+      </div>
+
+      <h2>Maximaal twee verbeterlussen</h2>
+      <ul class="checklist" id="loopList">
+        <li><input type="checkbox" id="loop1"><label for="loop1">Verbeterlus 1 uitgevoerd (Builder → Reviewer)</label></li>
+        <li><input type="checkbox" id="loop2"><label for="loop2">Verbeterlus 2 uitgevoerd (Builder → Reviewer)</label></li>
+      </ul>
+      <div class="callout warn">
+        <span class="label">Stop hier</span>
+        <p>Blijft er na twee verbeterlussen een probleem bestaan, of ontbreekt een noodzakelijke tool of beslissing? Stop dan en noteer de blokkade en de niet-uitgevoerde controles. Zoek zo nodig hulp.</p>
+      </div>
+      <p class="prose">Is de eerste review al goed onderbouwd <code>APPROVED</code>, dan hoef je geen fout te verzinnen om een verbeterlus af te dwingen.</p>
+
+      <div class="checkpoint">
+        <input type="checkbox" id="cp-s4" data-progress>
+        <label for="cp-s4"><span class="label">Controlepunt</span>De review is bijgewerkt na de laatste wijziging, of je hebt duidelijk vastgelegd waarom het lab geblokkeerd is.</label>
+      </div>
+    </section>
+
+    <!-- ============ Stap 5 ============ -->
+    <section data-title="Eindcontrole" data-num="5" data-role="human" data-flow="review done" tabindex="-1" aria-labelledby="h-s5" hidden>
+      <div class="step-head"><span class="eyebrow">Stap 5 van 5</span><span class="chip human">Jij</span></div>
+      <h1 id="h-s5">Eindcontrole</h1>
+      <p class="prose">Loop de vier oorspronkelijke takenlijstcriteria nog eens na. Bekijk ook de resultaten van relevante tests en controles. Rond het lab succesvol af als:</p>
+      <ul class="checklist">
+        <li><input type="checkbox" id="end1" data-progress><label for="end1">de criteria voldoende zijn gecontroleerd;</label></li>
+        <li><input type="checkbox" id="end2" data-progress><label for="end2">de relevante controles die je kunt uitvoeren slagen;</label></li>
+        <li><input type="checkbox" id="end3" data-progress><label for="end3"><code>LAB_REVIEW.md</code> <code>Status: APPROVED</code> vermeldt;</label></li>
+        <li><input type="checkbox" id="end4" data-progress><label for="end4">jij zelf de uitkomst en eventuele beperkingen hebt beoordeeld.</label></li>
+      </ul>
+      <div class="callout expect" id="doneMsg" hidden>
+        <span class="label">Lab afgerond</span>
+        <p>Alle controlepunten zijn afgevinkt. Beantwoord nu de <a href="#" data-goto="Zelftoets">zelftoets</a>.</p>
+      </div>
+      <div class="callout warn">
+        <span class="label">Eerlijk rapporteren</span>
+        <p>Voldoet de app hier nog niet aan? Rapporteer dan eerlijk wat ontbreekt in plaats van het lab als geslaagd te beschrijven.</p>
+      </div>
+    </section>
+
+    <!-- ============ Loopprompt ============ -->
+    <section data-title="Optioneel: de loopprompt" data-num="+" data-group="Extra" data-flow="product builder reviewer loop" tabindex="-1" aria-labelledby="h-loop" hidden>
+      <div class="step-head"><span class="eyebrow">Optioneel</span></div>
+      <h1 id="h-loop">De loopprompt</h1>
+      <p class="prose"><code>LOOP_PROMPT.md</code> beschrijft dezelfde samenwerking als één coördinatieprompt. Je kunt die na de oefening bestuderen of in een nieuwe kopie proberen. Of Copilot daadwerkelijk afzonderlijke agents kan aanroepen, hangt af van je omgeving: controleer de overdrachten en selecteer de rollen zelf als dat niet automatisch gebeurt. De prompts in stap 1 t/m 4 blijven de handmatige basisroute.</p>
+      <div class="prompt">
+        <div class="prompt-bar"><span class="who"><span class="dot"></span>LOOP_PROMPT.md</span><button class="copy" type="button">Kopieer</button></div>
+        <pre># Loop-prompt: three-agent workflow
+
+Je bent de coördinator van dit cursuslab. Gebruik de drie agents in `.github/agents/` als afzonderlijke rollen en laat ze de relevante herbruikbare werkwijze uit `.github/skills/` toepassen. Laat ze niet elkaars werk overnemen: Product specificeert, Builder bouwt, Reviewer beoordeelt onafhankelijk.
+
+## Opdracht
+
+Bouw een kleine takenlijst-webapp waarin een gebruiker:
+
+- een taak kan toevoegen;
+- een taak als afgerond kan markeren en weer open kan zetten;
+- een taak kan verwijderen;
+- de taken terugziet na herladen van de pagina.
+
+Houd de app eenvoudig, responsive en toegankelijk. Gebruik de bestaande stack en conventies. Als er nog geen project is, kies dan een minimale setup en leg die keuze uit. Voeg geen backend, accounts of niet-noodzakelijke dependencies toe.
+
+## Werkwijze
+
+1. **Product Agent** — laat de agent de workspace inspecteren en `LAB_SPEC.md` maken. Controleer dat de criteria concreet en testbaar zijn. Vraag zo nodig om aanscherping voordat je verdergaat.
+2. **Builder Agent** — laat de agent de goedgekeurde specificatie implementeren, relevante controles uitvoeren en `LAB_PROGRESS.md` bijwerken.
+3. **Reviewer Agent** — laat de agent de wijzigingen onafhankelijk toetsen aan de specificatie en `LAB_REVIEW.md` invullen.
+4. **Herhaal gericht**, maximaal twee verbeterlussen:
+   - Bij `CHANGES REQUESTED`: geef de Builder Agent de concrete reviewbevindingen en vraag alleen die problemen op te lossen. Laat daarna de Reviewer Agent opnieuw beoordelen.
+   - Als de review een onduidelijk of tegenstrijdig productcriterium blootlegt: laat Product de specificatie aanpassen, laat Builder daarop aansluiten en laat Reviewer opnieuw controleren.
+   - Behoud bestaande wijzigingen; overschrijf of verwijder geen werk dat niet bij dit lab hoort.
+5. **Stop** zodra `LAB_REVIEW.md` `Status: APPROVED` meldt, alle criteria zijn gecontroleerd en de relevante validatie slaagt. Zijn na twee verbeterlussen nog problemen aanwezig, of maakt een andere blokkade dit onmogelijk, stop dan met de blokkade en de niet-uitgevoerde controles duidelijk vermeld.
+
+## Eindantwoord
+
+Vat kort samen wat de app doet, welke validatie is uitgevoerd en wat de uiteindelijke reviewstatus is. Noem resterende beperkingen expliciet. Claim geen tests of controles die niet daadwerkelijk zijn uitgevoerd.</pre>
+      </div>
+    </section>
+
+    <!-- ============ Problemen oplossen ============ -->
+    <section data-title="Problemen oplossen" data-num="!" data-flow="" tabindex="-1" aria-labelledby="h-trouble" hidden>
+      <div class="step-head"><span class="eyebrow">Hulp</span></div>
+      <h1 id="h-trouble">Problemen oplossen</h1>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th scope="col" style="width:32%">Probleem</th><th scope="col">Controle en vervolgstap</th></tr></thead>
+          <tbody>
+            <tr><td>Een agent is niet zichtbaar</td><td>Open de labkopie zelf als workspace-root, controleer <code>.github/agents/</code> en herlaad VS Code. Controleer ook of custom agents in jouw Copilot-omgeving beschikbaar zijn.</td></tr>
+            <tr><td>Een skill lijkt niet te worden toegepast</td><td>Controleer of <code>.github/skills/</code> in de kopie staat en vraag de geselecteerde agent expliciet het betreffende <code>SKILL.md</code> te lezen.</td></tr>
+            <tr><td><code>LAB_SPEC.md</code>, <code>LAB_PROGRESS.md</code> of <code>LAB_REVIEW.md</code> ontbreekt</td><td>Controleer of de juiste agent en prompt zijn gebruikt en of je bestandswijzigingen hebt goedgekeurd. Vraag de agent het ontbrekende bestand te maken.</td></tr>
+            <tr><td>De app start niet</td><td>Lees de foutmelding en de startinstructies van Builder. Vraag Builder de oorzaak te onderzoeken; installeer alleen noodzakelijke tools of dependencies.</td></tr>
+            <tr><td>Taken verdwijnen na herladen</td><td>Meld het concrete scenario aan Reviewer of Builder. Controleer de oplossing opnieuw na een aanpassing.</td></tr>
+            <tr><td>Een test faalt of kan niet worden uitgevoerd</td><td>Noteer het commando en de fout. Laat Builder het onderzoeken en meld een ontbrekende tool of blokkade expliciet.</td></tr>
+            <tr><td>Reviewer keurt goed zonder voldoende bewijs</td><td>Vraag Reviewer de ontbrekende criteria opnieuw te beoordelen en geef alleen handmatige resultaten door die je zelf hebt gecontroleerd.</td></tr>
+            <tr><td>Agents blijven elkaar tegenspreken</td><td>Stop na twee verbeterlussen, bepaal welke eis onduidelijk is en vraag zo nodig hulp.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ Zelftoets ============ -->
+    <section data-title="Zelftoets" data-num="?" data-flow="" tabindex="-1" aria-labelledby="h-quiz" hidden>
+      <div class="step-head"><span class="eyebrow">Afsluiting</span></div>
+      <h1 id="h-quiz">Zelftoets</h1>
+      <p class="prose">Schrijf je antwoorden kort op. Ze worden alleen in deze browser bewaard.</p>
+      <ol class="questions">
+        <li><label class="q" for="q1">Welke verantwoordelijkheid heeft elke agent, en wie besliste wanneer een stap klaar was?</label><textarea id="q1" data-note></textarea></li>
+        <li><label class="q" for="q2">Wat is het verschil tussen een agentprofiel en een skill?</label><textarea id="q2" data-note></textarea></li>
+        <li><label class="q" for="q3">Welk bestand droeg de eisen van Product over aan Builder?</label><textarea id="q3" data-note></textarea></li>
+        <li><label class="q" for="q4">Hoe wist Reviewer of een criterium werkelijk was gecontroleerd?</label><textarea id="q4" data-note></textarea></li>
+        <li><label class="q" for="q5">Wat zou je moeten automatiseren om van deze handmatige workflow een agent factory te maken?</label><textarea id="q5" data-note></textarea></li>
+      </ol>
+      <p class="prose" style="margin-top:2rem">Voor een begeleide demonstratie is er ook een aparte <a href="DOCENT_DEMO.html">docentengids</a>.</p>
+    </section>
+
+    <nav class="pager" aria-label="Vorige en volgende">
+      <button class="btn prev" type="button" id="prevBtn"><span>Vorige</span><b id="prevLabel"></b></button>
+      <button class="btn primary next" type="button" id="nextBtn"><span>Volgende</span><b id="nextLabel"></b></button>
+    </nav>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  const KEY = 'drie-agenten-lab:v1';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const fresh = () => ({ step: 0, checks: {}, obs: {}, slots: {}, notes: {}, theme: null, present: false });
+  let state = Object.assign(fresh(), load());
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+
+  const $ = (s, el = document) => el.querySelector(s);
+  const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const sections = $$('main > section');
+
+  let toastTimer;
+  const toast = msg => {
+    const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), 1800);
+  };
+
+  /* ---------- step list ---------- */
+  const list = $('#stepList');
+  sections.forEach((sec, i) => {
+    if (sec.dataset.group) {
+      const g = document.createElement('li'); g.className = 'group-label'; g.textContent = sec.dataset.group; g.setAttribute('aria-hidden', 'true');
+      list.append(g);
+    }
+    const li = document.createElement('li');
+    const b = document.createElement('button'); b.type = 'button'; b.dataset.index = i;
+    if (sec.dataset.role) b.dataset.role = sec.dataset.role;
+    const num = document.createElement('span'); num.className = 'num'; num.textContent = sec.dataset.num || String(i); num.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span'); label.textContent = sec.dataset.title;
+    const mark = document.createElement('span'); mark.className = 'done-mark';
+    b.append(num, label, mark);
+    b.addEventListener('click', () => go(i, true));
+    li.append(b); list.append(li);
+  });
+  const navButtons = $$('button[data-index]', list);
+
+  /* ---------- navigation ---------- */
+  function go(i, focus) {
+    i = Math.max(0, Math.min(sections.length - 1, i));
+    state.step = i; save();
+    try { history.replaceState(null, '', '#s' + i); } catch {}
+    sections.forEach((s, j) => s.hidden = j !== i);
+    navButtons.forEach((b, j) => { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+    const on = (sections[i].dataset.flow || '').split(/\s+/).filter(Boolean);
+    $$('#flow [data-node]').forEach(n => n.classList.toggle('active', on.includes(n.dataset.node)));
+    const prev = sections[i - 1], next = sections[i + 1];
+    $('#prevBtn').disabled = !prev; $('#prevLabel').textContent = prev ? prev.dataset.title : '';
+    $('#nextBtn').disabled = !next; $('#nextLabel').textContent = next ? next.dataset.title : '';
+    window.scrollTo({ top: 0 });
+    if (focus) sections[i].focus({ preventScroll: true });
+  }
+  $('#prevBtn').addEventListener('click', () => go(state.step - 1, true));
+  $('#nextBtn').addEventListener('click', () => go(state.step + 1, true));
+  $$('[data-goto]').forEach(a => a.addEventListener('click', e => {
+    e.preventDefault();
+    const i = sections.findIndex(s => s.dataset.title === a.dataset.goto);
+    if (i >= 0) go(i, true);
+  }));
+
+  document.addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (['input', 'textarea', 'select'].includes(tag) || e.target.isContentEditable) return;
+    if (e.key === 'ArrowRight' || e.key === 'PageDown') { e.preventDefault(); go(state.step + 1, true); }
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); go(state.step - 1, true); }
+    else if (e.key === 'p' || e.key === 'P') setPresent(!state.present);
+  });
+
+  /* ---------- focus mode & theme ---------- */
+  function setPresent(v) {
+    state.present = v; save();
+    document.body.classList.toggle('present', v);
+    $('#presentBtn').setAttribute('aria-pressed', String(v));
+  }
+  $('#presentBtn').addEventListener('click', () => setPresent(!state.present));
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  function applyTheme() {
+    if (state.theme) document.documentElement.dataset.theme = state.theme;
+    else delete document.documentElement.dataset.theme;
+    const dark = state.theme ? state.theme === 'dark' : sysDark.matches;
+    $('#themeLabel').textContent = dark ? 'Licht' : 'Donker';
+  }
+  $('#themeBtn').addEventListener('click', () => {
+    const dark = state.theme ? state.theme === 'dark' : sysDark.matches;
+    state.theme = dark ? 'light' : 'dark'; save(); applyTheme();
+  });
+  sysDark.addEventListener?.('change', applyTheme);
+  $('#printBtn').addEventListener('click', () => window.print());
+
+  /* ---------- checkboxes & progress ---------- */
+  const progressBoxes = $$('input[data-progress]');
+  function renderProgress() {
+    const done = progressBoxes.filter(cb => cb.checked).length;
+    $('#progCount').textContent = `${done} / ${progressBoxes.length}`;
+    $('#progBar').style.width = `${(done / progressBoxes.length) * 100}%`;
+    sections.forEach((s, i) => {
+      const boxes = $$('input[data-progress]', s);
+      navButtons[i].querySelector('.done-mark').textContent = boxes.length && boxes.every(b => b.checked) ? '✓' : '';
+    });
+    $('#doneMsg').hidden = done !== progressBoxes.length;
+  }
+  $$('main input[type=checkbox]').forEach(cb => {
+    cb.checked = !!state.checks[cb.id];
+    cb.addEventListener('change', () => { state.checks[cb.id] = cb.checked; save(); renderProgress(); });
+  });
+
+  /* ---------- slots ---------- */
+  function setSlot(name, text) {
+    $$(`[data-slot-target="${name}"]`).forEach(el => {
+      const filled = !!(text && text.trim());
+      el.textContent = filled ? text.trim() : el.dataset.placeholder;
+      el.classList.toggle('filled', filled);
+    });
+  }
+  $$('[data-slot]').forEach(inp => {
+    inp.value = state.slots[inp.dataset.slot] || '';
+    setSlot(inp.dataset.slot, inp.value);
+    inp.addEventListener('input', () => { state.slots[inp.dataset.slot] = inp.value; save(); setSlot(inp.dataset.slot, inp.value); });
+  });
+
+  /* ---------- manual test scenarios ---------- */
+  const SCENARIOS = [
+    ['add', 'Voeg een taak toe.', 'De taak verschijnt in de lijst.', 'taak toevoegen'],
+    ['toggle', 'Rond de taak af en zet hem weer open.', 'Beide statuswijzigingen zijn zichtbaar.', 'afronden en heropenen'],
+    ['reload', 'Voeg een taak toe en herlaad de pagina.', 'De taak blijft zichtbaar.', 'bewaren na herladen'],
+    ['delete', 'Verwijder een taak.', 'De taak verdwijnt uit de lijst.', 'taak verwijderen'],
+    ['a11y', 'Gebruik alleen het toetsenbord en bekijk een smal scherm.', 'De bediening blijft bereikbaar en bruikbaar.', 'toetsenbord en smal scherm'],
+  ];
+  const obs = state.obs;
+  const tbody = $('#scenarioTable tbody');
+  SCENARIOS.forEach(([k, scen, exp]) => {
+    const tr = document.createElement('tr');
+    const td1 = document.createElement('td'); td1.textContent = scen;
+    const td2 = document.createElement('td'); td2.textContent = exp;
+    const td3 = document.createElement('td');
+    const sel = document.createElement('select'); sel.id = 'obs-' + k; sel.setAttribute('aria-label', `Jouw resultaat: ${scen}`);
+    [['', 'niet getest'], ['ok', '✓ zoals verwacht'], ['fail', '✗ wijkt af']].forEach(([v, t]) => {
+      const op = document.createElement('option'); op.value = v; op.textContent = t; sel.append(op);
+    });
+    sel.value = obs[k] || ''; sel.dataset.v = sel.value;
+    sel.addEventListener('change', () => { obs[k] = sel.value; sel.dataset.v = sel.value; save(); updateObs(); });
+    td3.append(sel); tr.append(td1, td2, td3); tbody.append(tr);
+  });
+  const note = $('#obsNote');
+  note.value = obs.note || '';
+  note.addEventListener('input', () => { obs.note = note.value; save(); updateObs(); });
+  function updateObs() {
+    const ok = [], fail = [], none = [];
+    SCENARIOS.forEach(([k, , , short]) => (obs[k] === 'ok' ? ok : obs[k] === 'fail' ? fail : none).push(short));
+    const n = (obs.note || '').trim();
+    let text = '';
+    if (ok.length || fail.length || n) {
+      const parts = [];
+      if (ok.length) parts.push(`Werkt zoals verwacht: ${ok.join(', ')}.`);
+      if (fail.length) parts.push(`Wijkt af: ${fail.join(', ')}.`);
+      if (none.length) parts.push(`Niet getest: ${none.join(', ')}.`);
+      if (n) parts.push(`Opmerking: ${n}${/[.!?]$/.test(n) ? '' : '.'}`);
+      text = parts.join(' ');
+    }
+    setSlot('obs', text);
+  }
+  updateObs();
+
+  /* ---------- self-test notes ---------- */
+  $$('.questions textarea').forEach(ta => {
+    ta.value = state.notes[ta.id] || '';
+    ta.addEventListener('input', () => { state.notes[ta.id] = ta.value; save(); });
+  });
+
+  /* ---------- reset ---------- */
+  $('#resetAll').addEventListener('click', () => {
+    if (!confirm('Alle vinkjes, waarnemingen en antwoorden in deze browser wissen?')) return;
+    const keep = { theme: state.theme, present: state.present };
+    state = Object.assign(fresh(), keep); save(); location.reload();
+  });
+
+  /* ---------- copy ---------- */
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; }
+    catch {
+      const ta = document.createElement('textarea'); ta.value = text; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.opacity = '0'; document.body.append(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch {} ta.remove(); return ok;
+    }
+  }
+  $$('.prompt').forEach(p => {
+    const btn = $('.copy', p), pre = $('pre', p);
+    btn.addEventListener('click', async () => {
+      const ok = await copyText(pre.textContent);
+      const open = $$('.slot:not(.filled)', pre).length;
+      btn.textContent = ok ? 'Gekopieerd ✓' : 'Mislukt';
+      btn.classList.toggle('done', ok);
+      toast(!ok ? 'Kopiëren mislukt: selecteer de tekst handmatig' : open ? 'Gekopieerd, maar de gele velden zijn nog niet ingevuld' : 'Gekopieerd');
+      setTimeout(() => { btn.textContent = 'Kopieer'; btn.classList.remove('done'); }, 1800);
+    });
+  });
+
+  /* ---------- init ---------- */
+  applyTheme();
+  setPresent(!!state.present);
+  renderProgress();
+  const fromHash = () => { const m = /^#s(\d+)$/.exec(location.hash); return m ? +m[1] : null; };
+  go(fromHash() ?? (state.step || 0), false);
+  window.addEventListener('hashchange', () => { const h = fromHash(); if (h !== null && h !== state.step) go(h, true); });
+})();
+</script>
+</body>
+</html>

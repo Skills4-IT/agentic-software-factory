@@ -8,7 +8,7 @@ Deze demo laat zien hoe drie gespecialiseerde agents via concrete werkproducten 
 
 ## Voorbereiding
 
-1. Maak in Verkenner een kopie van de map `three-agent-workflow-lab`, bijvoorbeeld `three-agent-workflow-lab-demo`. Werk in de kopie zodat de cursusbestanden onaangeroerd blijven.
+1. Maak in Verkenner een kopie van de map `01-drie-agenten-workflow`, bijvoorbeeld `drie-agenten-demo`. Werk in de kopie zodat de cursusbestanden onaangeroerd blijven.
 2. Open de kopie als workspace in VS Code. De workspace-root moet de map zijn met `.github/agents/` en `.github/skills/`.
 3. Open Copilot Chat en controleer dat **Product Agent**, **Builder Agent** en **Reviewer Agent** beschikbaar zijn.
 4. Vertel de deelnemers dat de eerste versie bewust één eis zal missen. Dat is een gecontroleerde demonstratie van review, geen onverwachte fout.
@@ -50,7 +50,7 @@ Bekijk samen `LAB_PROGRESS.md`: de status moet eerlijk aangeven dat opslag nog n
 Selecteer **Reviewer Agent** en plak:
 
 ```text
-Review de implementatie tegen LAB_SPEC.md. Pas de skill evidence-based-review toe. Inspecteer de code en tests en voer relevante bestaande controles uit als dat praktisch is. Ik heb de app handmatig getest: taken toevoegen, afronden/heropenen en verwijderen werken; na herladen zijn de taken verdwenen. Schrijf je bevindingen, status, uitgevoerde checks en niet-geverifieerde criteria in LAB_REVIEW.md. Bewerk de applicatiecode en LAB_SPEC.md niet.
+Review de implementatie tegen LAB_SPEC.md. Pas de skill evidence-based-review toe. Inspecteer de code en tests en voer relevante bestaande controles uit als dat praktisch is. Mijn daadwerkelijk uitgevoerde handmatige controles en resultaten: [vul uitsluitend je eigen waarnemingen in; vermeld ook wat niet is getest]. Schrijf je bevindingen, status, uitgevoerde checks en niet-geverifieerde criteria in LAB_REVIEW.md. Bewerk de applicatiecode en LAB_SPEC.md niet.
 ```
 
 **Verwacht resultaat:** `LAB_REVIEW.md` meldt `Status: CHANGES REQUESTED` en beschrijft dat taken na herladen niet bewaard blijven. Wijs erop dat Reviewer de code controleert en rapporteert, maar de fix niet zelf uitvoert.
@@ -70,7 +70,7 @@ Laat Builder de fix en de validatieresultaten samenvatten. Start de app opnieuw 
 Selecteer **Reviewer Agent** en plak:
 
 ```text
-Review opnieuw tegen alle criteria in LAB_SPEC.md, inclusief de eerdere bevinding in LAB_REVIEW.md. Pas evidence-based-review toe. Inspecteer de fix en testresultaten. Ik heb handmatig bevestigd dat een toegevoegde taak na herladen zichtbaar blijft. Werk LAB_REVIEW.md bij met de actuele status, bewijs en checks. Bewerk de implementatie niet.
+Review opnieuw tegen alle criteria in LAB_SPEC.md, inclusief de eerdere bevinding in LAB_REVIEW.md. Pas evidence-based-review toe. Inspecteer de fix en testresultaten. Mijn daadwerkelijk uitgevoerde handmatige controles en resultaten: [vul uitsluitend je eigen waarnemingen in; vermeld ook wat niet is getest]. Werk LAB_REVIEW.md bij met de actuele status, bewijs en checks. Bewerk de implementatie niet.
 ```
 
 **Verwacht resultaat:** `Status: APPROVED` als alle criteria voldoende zijn onderbouwd en de relevante checks slagen. Als er nog een tekortkoming is, bespreek die en herhaal alleen de benodigde Builder- en Reviewer-stap.

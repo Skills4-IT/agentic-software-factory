@@ -1,0 +1,2 @@
+# Hook integration checklist
+Choose the supported pre-tool or post-tool event for your Copilot host. Use a host-specific hook to invoke trusted checks and deny unauthorized operations where supported. Test allowed and denied cases in a disposable repository. Do not assume exit codes or event schemas are portable. No active hook is shipped because host contracts differ. Keep branch and environment rules independent of the agent.

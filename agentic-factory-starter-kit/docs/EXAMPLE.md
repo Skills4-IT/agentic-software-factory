@@ -1,0 +1,3 @@
+# Tiny example
+Issue: Add an All/Active/Completed filter to an existing task list. Default All; active excludes completed; completed excludes active; existing add/toggle/delete behavior preserved. No dependencies.
+Research identifies rendering and state files. Planner and architect propose a pure filter and UI controls. Human approves paths. Developer implements. Tester maps each criterion to actual tests. Reviewer checks scope. Orchestrator opens PR only after local checks; CI and human approval remain pending. Deliberately try a forbidden path or a failing test to observe the stop/repair process. This is a walkthrough, not an included application or executed agent run.

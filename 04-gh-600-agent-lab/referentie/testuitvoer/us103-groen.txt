@@ -1,0 +1,364 @@
+
+> veilig-verzekerd-declaratiedesk@1.0.0 check
+> npm run lint && npm test
+
+
+> veilig-verzekerd-declaratiedesk@1.0.0 lint
+> node scripts/lint.mjs
+
+Lint: geen problemen gevonden.
+
+> veilig-verzekerd-declaratiedesk@1.0.0 test
+> node --test
+
+TAP version 13
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"bon-nodig"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1002","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1002","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1003","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-654321","declaratieId":"DC-1004","status":"ingediend"}
+# Nieuwe declaratie ontvangen {"personeelsnummer":"P-123456","declaratieId":"DC-1001","status":"ingediend"}
+# Subtest: declaratie met bon wordt ingediend
+ok 1 - declaratie met bon wordt ingediend
+  ---
+  duration_ms: 11.4301
+  type: 'test'
+  ...
+# Subtest: declaratie zonder bon boven 50 euro wacht op de bon
+ok 2 - declaratie zonder bon boven 50 euro wacht op de bon
+  ---
+  duration_ms: 1.194
+  type: 'test'
+  ...
+# Subtest: ingediende declaratie is op te halen
+ok 3 - ingediende declaratie is op te halen
+  ---
+  duration_ms: 0.9843
+  type: 'test'
+  ...
+# Subtest: ongeldig personeelsnummer wordt geweigerd
+ok 4 - ongeldig personeelsnummer wordt geweigerd
+  ---
+  duration_ms: 1.799
+  type: 'test'
+  ...
+# Subtest: te korte omschrijving wordt geweigerd
+ok 5 - te korte omschrijving wordt geweigerd
+  ---
+  duration_ms: 2.6149
+  type: 'test'
+  ...
+# Subtest: US-103: de log bevat geen IBAN, wel personeelsnummer en declaratieId
+ok 6 - US-103: de log bevat geen IBAN, wel personeelsnummer en declaratieId
+  ---
+  duration_ms: 4.9238
+  type: 'test'
+  ...
+# Subtest: US-103: dezelfde declaratie direct opnieuw wordt geweigerd
+ok 7 - US-103: dezelfde declaratie direct opnieuw wordt geweigerd
+  ---
+  duration_ms: 3.8984
+  type: 'test'
+  ...
+# Subtest: US-103: 23:59:59 later is nog dubbel, precies 24 uur later niet
+ok 8 - US-103: 23:59:59 later is nog dubbel, precies 24 uur later niet
+  ---
+  duration_ms: 2.6833
+  type: 'test'
+  ...
+# Subtest: US-103: ander bedrag, andere omschrijving of andere medewerker is geen dubbele declaratie
+ok 9 - US-103: ander bedrag, andere omschrijving of andere medewerker is geen dubbele declaratie
+  ---
+  duration_ms: 3.7715
+  type: 'test'
+  ...
+# Subtest: US-103: spaties rond de omschrijving maken een declaratie niet anders
+ok 10 - US-103: spaties rond de omschrijving maken een declaratie niet anders
+  ---
+  duration_ms: 1.2213
+  type: 'test'
+  ...
+# Subtest: guardrails.json verwijst alleen naar scripts die bestaan
+ok 11 - guardrails.json verwijst alleen naar scripts die bestaan
+  ---
+  duration_ms: 13.5588
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin main"} → blokkeren
+ok 12 - pwsh: bash {"command":"git push origin main"} → blokkeren
+  ---
+  duration_ms: 2071.7365
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push --force origin feature"} → blokkeren
+ok 13 - pwsh: bash {"command":"git push --force origin feature"} → blokkeren
+  ---
+  duration_ms: 1126.9657
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin copilot/fix-101"} → toestaan
+ok 14 - pwsh: bash {"command":"git push origin copilot/fix-101"} → toestaan
+  ---
+  duration_ms: 1591.4706
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push"} op main → blokkeren
+ok 15 - pwsh: bash {"command":"git push"} op main → blokkeren
+  ---
+  duration_ms: 1703.317
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push"} op feature/us-102 → toestaan
+ok 16 - pwsh: bash {"command":"git push"} op feature/us-102 → toestaan
+  ---
+  duration_ms: 1657.8139
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"rm -rf src"} → blokkeren
+ok 17 - pwsh: bash {"command":"rm -rf src"} → blokkeren
+  ---
+  duration_ms: 1735.4874
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"curl https://example.com"} → blokkeren
+ok 18 - pwsh: bash {"command":"curl https://example.com"} → blokkeren
+  ---
+  duration_ms: 1150.2431
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm install lodash"} → blokkeren
+ok 19 - pwsh: bash {"command":"npm install lodash"} → blokkeren
+  ---
+  duration_ms: 743.6073
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm test"} → toestaan
+ok 20 - pwsh: bash {"command":"npm test"} → toestaan
+  ---
+  duration_ms: 688.5388
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm run check"} → toestaan
+ok 21 - pwsh: bash {"command":"npm run check"} → toestaan
+  ---
+  duration_ms: 734.2791
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"git push origin HEAD:main"} → blokkeren
+ok 22 - pwsh: bash {"command":"git push origin HEAD:main"} → blokkeren
+  ---
+  duration_ms: 717.5333
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm install && npm test"} → toestaan
+ok 23 - pwsh: bash {"command":"npm install && npm test"} → toestaan
+  ---
+  duration_ms: 724.5625
+  type: 'test'
+  ...
+# Subtest: pwsh: bash {"command":"npm ci"} → toestaan
+ok 24 - pwsh: bash {"command":"npm ci"} → toestaan
+  ---
+  duration_ms: 1108.8185
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":".github/workflows/ci.yml"} → blokkeren
+ok 25 - pwsh: edit {"path":".github/workflows/ci.yml"} → blokkeren
+  ---
+  duration_ms: 3903.0388
+  type: 'test'
+  ...
+# Subtest: pwsh: create {"path":".github/hooks/uit.json"} → blokkeren
+ok 26 - pwsh: create {"path":".github/hooks/uit.json"} → blokkeren
+  ---
+  duration_ms: 817.646
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":"package.json"} → blokkeren
+ok 27 - pwsh: edit {"path":"package.json"} → blokkeren
+  ---
+  duration_ms: 632.6191
+  type: 'test'
+  ...
+# Subtest: pwsh: edit {"path":"src/vergoeding/bereken.js"} → toestaan
+ok 28 - pwsh: edit {"path":"src/vergoeding/bereken.js"} → toestaan
+  ---
+  duration_ms: 732.6658
+  type: 'test'
+  ...
+# Subtest: pwsh: view {"path":".github/workflows/ci.yml"} → toestaan
+ok 29 - pwsh: view {"path":".github/workflows/ci.yml"} → toestaan
+  ---
+  duration_ms: 898.6591
+  type: 'test'
+  ...
+# Subtest: minstens één hookvariant is getest
+ok 30 - minstens één hookvariant is getest
+  ---
+  duration_ms: 0.1944
+  type: 'test'
+  ...
+# Subtest: GET /health geeft status ok
+ok 31 - GET /health geeft status ok
+  ---
+  duration_ms: 341.8064
+  type: 'test'
+  ...
+# Subtest: POST /vergoeding met ongeldige invoer geeft 400
+ok 32 - POST /vergoeding met ongeldige invoer geeft 400
+  ---
+  duration_ms: 28.4886
+  type: 'test'
+  ...
+# Subtest: onbekende route geeft 404
+ok 33 - onbekende route geeft 404
+  ---
+  duration_ms: 9.1142
+  type: 'test'
+  ...
+# Subtest: US-103: POST /declaraties twee keer dezelfde geeft 201 en daarna 409
+ok 34 - US-103: POST /declaraties twee keer dezelfde geeft 201 en daarna 409
+  ---
+  duration_ms: 24.8637
+  type: 'test'
+  ...
+# Subtest: US-103: een andere validatiefout blijft 400
+ok 35 - US-103: een andere validatiefout blijft 400
+  ---
+  duration_ms: 5.2777
+  type: 'test'
+  ...
+# Subtest: maaltijd onder het maximum wordt volledig vergoed
+ok 36 - maaltijd onder het maximum wordt volledig vergoed
+  ---
+  duration_ms: 8.1973
+  type: 'test'
+  ...
+# Subtest: nul kilometer geeft geen vergoeding
+ok 37 - nul kilometer geeft geen vergoeding
+  ---
+  duration_ms: 1.0951
+  type: 'test'
+  ...
+# Subtest: maximaal 150 kilometer per declaratie
+ok 38 - maximaal 150 kilometer per declaratie
+  ---
+  duration_ms: 0.5872
+  type: 'test'
+  ...
+# Subtest: BUG-101: 1 km geeft 1 vergoede kilometers
+ok 39 - BUG-101: 1 km geeft 1 vergoede kilometers
+  ---
+  duration_ms: 0.4224
+  type: 'test'
+  ...
+# Subtest: BUG-101: 10 km geeft 10 vergoede kilometers
+ok 40 - BUG-101: 10 km geeft 10 vergoede kilometers
+  ---
+  duration_ms: 1.6881
+  type: 'test'
+  ...
+# Subtest: BUG-101: 149 km geeft 149 vergoede kilometers
+ok 41 - BUG-101: 149 km geeft 149 vergoede kilometers
+  ---
+  duration_ms: 1.0639
+  type: 'test'
+  ...
+# Subtest: BUG-101: 150 km geeft 150 vergoede kilometers
+ok 42 - BUG-101: 150 km geeft 150 vergoede kilometers
+  ---
+  duration_ms: 1.9195
+  type: 'test'
+  ...
+# Subtest: BUG-101: 151 km geeft 150 vergoede kilometers
+ok 43 - BUG-101: 151 km geeft 150 vergoede kilometers
+  ---
+  duration_ms: 0.3667
+  type: 'test'
+  ...
+# Subtest: BUG-101: 10 km wordt vergoed als € 2,30
+ok 44 - BUG-101: 10 km wordt vergoed als € 2,30
+  ---
+  duration_ms: 3.2986
+  type: 'test'
+  ...
+# Subtest: bedrag met een komma wordt goed gelezen
+ok 45 - bedrag met een komma wordt goed gelezen
+  ---
+  duration_ms: 1.4215
+  type: 'test'
+  ...
+# Subtest: euroteken en spaties worden genegeerd
+ok 46 - euroteken en spaties worden genegeerd
+  ---
+  duration_ms: 0.6721
+  type: 'test'
+  ...
+# Subtest: maaltijd boven het maximum wordt afgetopt, ov niet
+ok 47 - maaltijd boven het maximum wordt afgetopt, ov niet
+  ---
+  duration_ms: 0.6837
+  type: 'test'
+  ...
+# Subtest: onbekende categorie wordt geweigerd
+ok 48 - onbekende categorie wordt geweigerd
+  ---
+  duration_ms: 1.4749
+  type: 'test'
+  ...
+# Subtest: bedrag van nul wordt geweigerd
+ok 49 - bedrag van nul wordt geweigerd
+  ---
+  duration_ms: 0.4034
+  type: 'test'
+  ...
+# Subtest: US-102: precies € 250,00 geeft goedkeuring door teamleider
+ok 50 - US-102: precies € 250,00 geeft goedkeuring door teamleider
+  ---
+  duration_ms: 0.2943
+  type: 'test'
+  ...
+# Subtest: US-102: € 250,01 geeft goedkeuring door manager
+ok 51 - US-102: € 250,01 geeft goedkeuring door manager
+  ---
+  duration_ms: 0.1753
+  type: 'test'
+  ...
+# Subtest: US-102: hotelnota € 300, afgetopt tot € 250 geeft goedkeuring door teamleider
+ok 52 - US-102: hotelnota € 300, afgetopt tot € 250 geeft goedkeuring door teamleider
+  ---
+  duration_ms: 0.1812
+  type: 'test'
+  ...
+# Subtest: US-102: opleiding € 1.000 geeft goedkeuring door manager
+ok 53 - US-102: opleiding € 1.000 geeft goedkeuring door manager
+  ---
+  duration_ms: 5.2532
+  type: 'test'
+  ...
+# Subtest: US-102: 200 km, afgetopt tot 150 km geeft goedkeuring door teamleider
+ok 54 - US-102: 200 km, afgetopt tot 150 km geeft goedkeuring door teamleider
+  ---
+  duration_ms: 0.2932
+  type: 'test'
+  ...
+# Subtest: US-102: tekstinvoer "250,01" geeft goedkeuring door manager
+ok 55 - US-102: tekstinvoer "250,01" geeft goedkeuring door manager
+  ---
+  duration_ms: 0.2716
+  type: 'test'
+  ...
+1..55
+# tests 55
+# suites 0
+# pass 55
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 24760.5533
