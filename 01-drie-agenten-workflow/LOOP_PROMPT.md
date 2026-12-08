@@ -4,14 +4,14 @@ Je bent de coördinator van dit cursuslab. Gebruik de drie agents in `.github/ag
 
 ## Opdracht
 
-Bouw een kleine takenlijst-webapp waarin een gebruiker:
+Werk in de bestaande vanilla **Mijn Declaratie**-app en voeg een filter op declaratiestatus toe. Een gebruiker moet:
 
-- een taak kan toevoegen;
-- een taak als afgerond kan markeren en weer open kan zetten;
-- een taak kan verwijderen;
-- de taken terugziet na herladen van de pagina.
+- kunnen kiezen tussen Alle, Concept en Ingediend;
+- alleen declaraties met de gekozen status zien;
+- een duidelijke lege status zien wanneer het filter geen resultaten heeft;
+- na indienen of verwijderen het actieve filter correct toegepast zien.
 
-Houd de app eenvoudig, responsive en toegankelijk. Gebruik de bestaande stack en conventies. Als er nog geen project is, kies dan een minimale setup en leg die keuze uit. Voeg geen backend, accounts of niet-noodzakelijke dependencies toe.
+Houd bestaande functies voor opslaan, valideren, indienen, verwijderen en lokale opslag intact. Gebruik de bestaande vanilla HTML, CSS en JavaScript-lagen. Houd de filterbediening toegankelijk en bruikbaar op een smal scherm. Voeg geen framework, backend, accounts of dependencies toe.
 
 ## Werkwijze
 

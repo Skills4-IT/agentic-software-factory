@@ -314,7 +314,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
 
 <header class="topbar">
   <div class="brand">
-    <small><a href="../README.html" style="color:inherit">← Cursusoverzicht</a> · Lab 01 · Docentengids</small>
+    <small><a href="MINI_LAB.html" style="color:inherit">← Cursusoverzicht</a> · Lab 01 · Docentengids</small>
     <strong>Demonstratie van de three-agent workflow</strong>
   </div>
   <div class="tools">
@@ -372,12 +372,12 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
     <section data-title="Overzicht" data-num="i"data-flow="product spec approve builder progress reviewer review" tabindex="-1" aria-labelledby="h-intro">
       <div class="step-head"><span class="eyebrow">Docentengids</span></div>
       <h1 id="h-intro">Demonstratie van de three-agent workflow</h1>
-      <p class="lead">Deze demo laat zien hoe drie gespecialiseerde agents via concrete werkproducten samenwerken: Product schrijft de specificatie, Builder bouwt de app en Reviewer controleert die onafhankelijk. De eerste bouwronde laat bewust één criterium open, zodat de review- en verbeterlus live zichtbaar wordt.</p>
+      <p class="lead">Deze demo laat zien hoe drie gespecialiseerde agents via concrete werkproducten aan de vanilla Mijn Declaratie-app samenwerken: Product specificeert een statusfilter, Builder implementeert het in de bestaande code en Reviewer controleert onafhankelijk. De eerste bouwronde laat bewust één criterium open.</p>
 
       <div class="facts">
         <div class="fact"><span>Duur</span>ongeveer 15–20 minuten</div>
-        <div class="fact"><span>Demo-app</span>de takenlijst uit deze cursus</div>
-        <div class="fact"><span>Verwachte uitkomst</span>een werkende takenlijst en een zichtbare overdracht van specificatie naar implementatie, review en correctie</div>
+        <div class="fact"><span>Demo-app</span>Mijn Declaratie, vanilla HTML/CSS/JavaScript</div>
+        <div class="fact"><span>Verwachte uitkomst</span>een werkend statusfilter en een zichtbare overdracht van specificatie naar implementatie, review en correctie</div>
       </div>
 
       <h2>De drie rollen</h2>
@@ -405,7 +405,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
           <thead><tr><th scope="col">Fase</th><th scope="col">Agent</th><th scope="col">Werkproduct</th><th scope="col">Docent benadrukt</th></tr></thead>
           <tbody>
             <tr><td>Specificeren</td><td>Product</td><td><code>LAB_SPEC.md</code></td><td>Criteria maken de opdracht toetsbaar; docent keurt scope goed.</td></tr>
-            <tr><td>Bouwen</td><td>Builder</td><td>App en <code>LAB_PROGRESS.md</code></td><td>Builder voert uit en rapporteert eerlijk wat af is.</td></tr>
+            <tr><td>Bouwen</td><td>Builder</td><td>Statusfilter en <code>LAB_PROGRESS.md</code></td><td>Builder werkt in bestaande lagen en rapporteert eerlijk wat af is.</td></tr>
             <tr><td>Reviewen</td><td>Reviewer</td><td><code>LAB_REVIEW.md</code></td><td>Reviewer toetst onafhankelijk en repareert niet zelf.</td></tr>
             <tr><td>Verbeteren</td><td>Builder, daarna Reviewer</td><td>Bijgewerkte app en review</td><td>Een bevinding leidt tot een gerichte nieuwe cyclus.</td></tr>
           </tbody>
@@ -428,6 +428,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
         <li><input type="checkbox" id="prep2"><label for="prep2">Open de kopie als workspace in VS Code. De workspace-root moet de map zijn met <code>.github/agents/</code> en <code>.github/skills/</code>.</label></li>
         <li><input type="checkbox" id="prep3"><label for="prep3">Open Copilot Chat en controleer dat <strong>Product Agent</strong>, <strong>Builder Agent</strong> en <strong>Reviewer Agent</strong> beschikbaar zijn.</label></li>
         <li><input type="checkbox" id="prep4"><label for="prep4">Vertel de deelnemers dat de eerste versie bewust één eis zal missen. Dat is een gecontroleerde demonstratie van review, geen onverwachte fout.</label></li>
+        <li><input type="checkbox" id="prep5"><label for="prep5">Voer <code>npm test</code> uit en start de Mijn Declaratie-app eenmaal met <code>npm start</code>.</label></li>
       </ul>
 
       <div class="callout warn">
@@ -445,16 +446,16 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
 
       <div class="prompt" data-role="product">
         <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Product Agent</span><button class="copy" type="button">Kopieer</button></div>
-        <pre>Lees README.md en LOOP_PROMPT.md en inspecteer de workspace. Maak LAB_SPEC.md voor de takenlijst uit de labopdracht. Pas de skill defining-acceptance-criteria toe. Neem het doel, de scope, non-goals, genummerde en controleerbare acceptatiecriteria, toegankelijkheids- en responsive-eisen en beschikbare validatiecommando's op. Implementeer niets. Meld daarna welke criteria Builder moet opleveren.</pre>
+        <pre>Lees README.md en LOOP_PROMPT.md en inspecteer de bestaande Mijn Declaratie-app. Maak LAB_SPEC.md voor het statusfilter uit de labopdracht. Pas de skill defining-acceptance-criteria toe. Neem het doel, de scope, non-goals, genummerde en controleerbare acceptatiecriteria, toegankelijkheids- en responsive-eisen en bestaande validatiecommando's op. Implementeer niets. Meld daarna welke criteria Builder moet opleveren.</pre>
       </div>
 
       <h2>Pauzeer en bespreek <code>LAB_SPEC.md</code></h2>
       <p class="prose">Vraag deelnemers of zij elk criterium met een concrete actie of controle kunnen verifiëren. Controleer in elk geval dat de specificatie deze vier gedragingen omvat:</p>
       <ul class="checklist" data-store="spec">
-        <li><input type="checkbox" id="spec1"><label for="spec1">Taken toevoegen</label></li>
-        <li><input type="checkbox" id="spec2"><label for="spec2">Taken afronden en heropenen</label></li>
-        <li><input type="checkbox" id="spec3"><label for="spec3">Taken verwijderen</label></li>
-        <li><input type="checkbox" id="spec4"><label for="spec4">Taken bewaren na herladen</label></li>
+        <li><input type="checkbox" id="spec1"><label for="spec1">Alle, Concept en Ingediend kiezen</label></li>
+        <li><input type="checkbox" id="spec2"><label for="spec2">Direct alleen rijen met de gekozen status tonen</label></li>
+        <li><input type="checkbox" id="spec3"><label for="spec3">Een duidelijke lege status tonen</label></li>
+        <li><input type="checkbox" id="spec4"><label for="spec4">Actief filter opnieuw toepassen na indienen of verwijderen</label></li>
       </ul>
 
       <h3>Ontbreekt een belangrijk criterium?</h3>
@@ -462,7 +463,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
       <div class="panel">
         <div class="field" style="margin-top:0">
           <label for="missingInput">Ontbrekend gedrag</label>
-          <input type="text" id="missingInput" data-slot="missing" placeholder="bijv. een taak heropenen nadat die is afgerond" autocomplete="off">
+          <input type="text" id="missingInput" data-slot="missing" placeholder="bijv. het actieve filter moet na indienen actief blijven" autocomplete="off">
         </div>
       </div>
       <div class="prompt" data-role="product">
@@ -483,20 +484,20 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
       <p class="prose">Selecteer <strong>Builder Agent</strong> en plak deze prompt.</p>
       <div class="callout builder">
         <span class="label">Bewust onvolledig</span>
-        <p>De ontbrekende opslag is opzettelijk, zodat de Reviewer straks iets concreets kan vinden.</p>
+        <p>De lege status ontbreekt opzettelijk, zodat de Reviewer straks iets concreets kan vinden.</p>
       </div>
 
       <div class="prompt" data-role="builder">
         <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Builder Agent</span><button class="copy" type="button">Kopieer</button></div>
-        <pre>Implementeer de goedgekeurde LAB_SPEC.md en pas de skill accessible-mini-app toe. Voor deze demonstratie: laat uitsluitend het criterium voor bewaren na herladen bewust onopgelost. Implementeer de overige criteria. Noteer in LAB_PROGRESS.md duidelijk dat persistentie bewust ontbreekt en markeer dat criterium niet als voltooid. Voeg waar passend gerichte tests toe, voer beschikbare relevante checks uit en vermeld exact wat je hebt uitgevoerd. Geef ook het commando om de app lokaal te starten. Bewerk LAB_REVIEW.md niet.</pre>
+        <pre>Implementeer de goedgekeurde LAB_SPEC.md in de bestaande Mijn Declaratie-app en pas de skill accessible-mini-app toe. Voor deze demonstratie: laat uitsluitend de duidelijke lege status voor een filter zonder resultaten bewust onopgelost. Implementeer de overige criteria. Houd de bestaande vanilla lagen en functies intact. Noteer in LAB_PROGRESS.md duidelijk dat de lege status ontbreekt. Voeg waar passend gerichte tests toe, voer npm test uit en vermeld exact wat je hebt uitgevoerd. Bewerk LAB_REVIEW.md niet.</pre>
       </div>
 
       <h2>Samen bekijken en testen</h2>
       <ul class="checklist" data-store="build1">
-        <li><input type="checkbox" id="b1"><label for="b1">Bekijk <code>LAB_PROGRESS.md</code>: de status moet eerlijk aangeven dat opslag nog niet werkt.</label></li>
-        <li><input type="checkbox" id="b2"><label for="b2">Start de app met het door Builder gerapporteerde commando.</label></li>
-        <li><input type="checkbox" id="b3"><label for="b3">Test handmatig: taken toevoegen, afronden/heropenen en verwijderen.</label></li>
-        <li><input type="checkbox" id="b4"><label for="b4">Herlaad de pagina en observeer dat taken verdwijnen.</label></li>
+        <li><input type="checkbox" id="b1"><label for="b1">Bekijk <code>LAB_PROGRESS.md</code>: de status meldt eerlijk dat de lege status ontbreekt.</label></li>
+        <li><input type="checkbox" id="b2"><label for="b2">Start de app met <code>npm start</code>.</label></li>
+        <li><input type="checkbox" id="b3"><label for="b3">Test Alle, Concept en Ingediend met gemengde declaraties.</label></li>
+        <li><input type="checkbox" id="b4"><label for="b4">Kies een status zonder resultaten en observeer de ontbrekende lege status.</label></li>
       </ul>
       <div class="callout expect">
         <span class="label">Tip</span>
@@ -515,7 +516,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
         <div class="obs"></div>
         <div class="field">
           <label for="obs1-note">Aanvullende opmerking (optioneel)</label>
-          <textarea id="obs1-note" data-note placeholder="bijv. na herladen is de lijst leeg"></textarea>
+          <textarea id="obs1-note" data-note placeholder="bijv. filter zonder resultaten toont alleen een lege ruimte"></textarea>
         </div>
         <div class="actions"><button class="btn" type="button" data-obs-reset>Waarnemingen wissen</button></div>
       </div>
@@ -544,14 +545,14 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
 
       <div class="prompt" data-role="builder">
         <div class="prompt-bar"><span class="who"><span class="dot"></span>Prompt · Builder Agent</span><button class="copy" type="button">Kopieer</button></div>
-        <pre>Los uitsluitend de bevindingen in LAB_REVIEW.md op, met nadruk op het criterium voor bewaren na herladen. Behoud de goedgekeurde scope. Werk LAB_PROGRESS.md bij, voeg of pas een gerichte test aan als de projectopzet dat toelaat en voer relevante controles uit. Meld de exacte resultaten. Bewerk LAB_REVIEW.md niet.</pre>
+        <pre>Los uitsluitend de bevindingen in LAB_REVIEW.md op, met nadruk op de lege status voor een filter zonder resultaten. Behoud de goedgekeurde scope. Werk LAB_PROGRESS.md bij, voeg of pas een gerichte test aan als de projectopzet dat toelaat en voer npm test uit. Meld de exacte resultaten. Bewerk LAB_REVIEW.md niet.</pre>
       </div>
 
       <h2>Controleren</h2>
       <ul class="checklist" data-store="build2">
         <li><input type="checkbox" id="f1"><label for="f1">Laat Builder de fix en de validatieresultaten samenvatten.</label></li>
         <li><input type="checkbox" id="f2"><label for="f2">Start de app opnieuw als dat nodig is.</label></li>
-        <li><input type="checkbox" id="f3"><label for="f3">Voeg een taak toe, herlaad de pagina en bevestig dat de taak er nog staat.</label></li>
+        <li><input type="checkbox" id="f3"><label for="f3">Kies een filter zonder resultaten en bevestig dat een duidelijke lege status zichtbaar is.</label></li>
       </ul>
     </section>
 
@@ -566,7 +567,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
         <div class="obs"></div>
         <div class="field">
           <label for="obs2-note">Aanvullende opmerking (optioneel)</label>
-          <textarea id="obs2-note" data-note placeholder="bijv. taak staat er nog na herladen"></textarea>
+          <textarea id="obs2-note" data-note placeholder="bijv. filter zonder resultaten toont de lege status"></textarea>
         </div>
         <div class="actions"><button class="btn" type="button" data-obs-reset>Waarnemingen wissen</button></div>
       </div>
@@ -593,7 +594,7 @@ code, pre, kbd { font-variant-ligatures: none; font-feature-settings: "calt" 0, 
       <h1 id="h-debrief">Nabespreking</h1>
       <ol class="questions">
         <li>Welk artefact maakte de overdracht tussen twee agents duidelijker?</li>
-        <li>Waarom liet de docent persistentie bewust ontbreken in de eerste versie?</li>
+        <li>Waarom liet de docent de lege status bewust ontbreken in de eerste versie?</li>
         <li>Wat zou er misgaan als Reviewer ook zelf de implementatie wijzigde?</li>
         <li>Welke beslissingen bleven bij de docent of gebruiker?</li>
         <li>Welk onderdeel zou je moeten automatiseren om hier een agent factory van te maken?</li>
@@ -766,14 +767,14 @@ Je bent de coördinator van dit cursuslab. Gebruik de drie agents in `.github/ag
 
 ## Opdracht
 
-Bouw een kleine takenlijst-webapp waarin een gebruiker:
+Werk in de bestaande vanilla Mijn Declaratie-app en voeg een statusfilter toe waarmee een gebruiker:
 
-- een taak kan toevoegen;
-- een taak als afgerond kan markeren en weer open kan zetten;
-- een taak kan verwijderen;
-- de taken terugziet na herladen van de pagina.
+- kan kiezen tussen Alle, Concept en Ingediend;
+- alleen declaraties met de gekozen status ziet;
+- een duidelijke lege status ziet wanneer er geen resultaten zijn;
+- het actieve filter toegepast houdt na indienen of verwijderen.
 
-Houd de app eenvoudig, responsive en toegankelijk. Gebruik de bestaande stack en conventies. Als er nog geen project is, kies dan een minimale setup en leg die keuze uit. Voeg geen backend, accounts of niet-noodzakelijke dependencies toe.
+Behoud de bestaande vanilla lagen en functies. Houd de bediening toegankelijk en responsive. Voeg geen framework, backend, accounts of dependencies toe.
 
 ## Werkwijze
 
@@ -951,10 +952,10 @@ Vat kort samen wat de app doet, welke validatie is uitgevoerd en wat de uiteinde
 
   /* ---------- observation builders ---------- */
   const SCENARIOS = [
-    ['add', 'Taak toevoegen'],
-    ['toggle', 'Afronden en heropenen'],
-    ['delete', 'Taak verwijderen'],
-    ['reload', 'Bewaren na herladen'],
+    ['all', 'Filter Alle'],
+    ['concept', 'Filter Concept'],
+    ['submitted', 'Filter Ingediend'],
+    ['empty', 'Lege status'],
     ['keyboard', 'Alleen toetsenbord'],
     ['narrow', 'Smal scherm'],
   ];
