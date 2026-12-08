@@ -1,0 +1,12 @@
+{
+  "configured": false,
+  "issueProvider": "github-or-azure-devops",
+  "defaultBranch": "main",
+  "allowedPaths": [
+    "src/",
+    "tests/"
+  ],
+  "testCommand": "REPLACE_WITH_PROJECT_TEST_COMMAND",
+  "buildCommand": "REPLACE_WITH_PROJECT_BUILD_COMMAND",
+  "releaseProcedure": "REPLACE_WITH_EXISTING_RELEASE_PROCEDURE"
+}

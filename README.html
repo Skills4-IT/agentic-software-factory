@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Skills4-IT Agentic Software Factory</title>
+<style>
+:root {
+  --paper: #f6f4ef; --card: #ffffff; --ink: #1c1e23; --muted: #5a5f6b; --line: #e1dcd1; --soft: #efece5;
+  --l1: #4338ca; --l1-soft: #eef0ff;
+  --l2: #b45309; --l2-soft: #fff4e6;
+  --l3: #0f766e; --l3-soft: #e7f6f3;
+  --human: #6b21a8; --human-soft: #f5edfc;
+  --auto: #0369a1; --auto-soft: #e6f3fa;
+  --agent: #b45309; --agent-soft: #fff4e6;
+  --ok: #15803d; --warn: #b91c1c;
+  --radius: 12px;
+  --serif: "Iowan Old Style", "Charter", "Palatino Linotype", Georgia, serif;
+  --sans: "Segoe UI", ui-sans-serif, system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: "Cascadia Code", "JetBrains Mono", Consolas, ui-monospace, "SF Mono", monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #14161a; --card: #1d2026; --ink: #ecebe6; --muted: #a3a8b3; --line: #2e323b; --soft: #252932;
+    --l1: #a5b4fc; --l1-soft: #23264a; --l2: #fbbf77; --l2-soft: #3a2a17; --l3: #5eead4; --l3-soft: #12332f;
+    --human: #d8b4fe; --human-soft: #2f2140; --auto: #7dd3fc; --auto-soft: #10293a; --agent: #fbbf77; --agent-soft: #3a2a17;
+    --ok: #4ade80; --warn: #fca5a5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #14161a; --card: #1d2026; --ink: #ecebe6; --muted: #a3a8b3; --line: #2e323b; --soft: #252932;
+  --l1: #a5b4fc; --l1-soft: #23264a; --l2: #fbbf77; --l2-soft: #3a2a17; --l3: #5eead4; --l3-soft: #12332f;
+  --human: #d8b4fe; --human-soft: #2f2140; --auto: #7dd3fc; --auto-soft: #10293a; --agent: #fbbf77; --agent-soft: #3a2a17;
+  --ok: #4ade80; --warn: #fca5a5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 4.5rem; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } * { transition: none !important; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); line-height: 1.6; -webkit-font-smoothing: antialiased; }
+:focus-visible { outline: 3px solid var(--l1); outline-offset: 2px; border-radius: 4px; }
+a { color: var(--l1); }
+code { font-family: var(--mono); font-size: .88em; background: var(--soft); padding: .1em .35em; border-radius: 4px; font-variant-ligatures: none; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 600; line-height: 1.15; text-wrap: balance; }
+p, li { text-wrap: pretty; }
+.wrap { max-width: 1120px; margin: 0 auto; padding: 0 clamp(1rem, 4vw, 2.5rem); }
+
+/* top bar */
+.topbar { position: sticky; top: 0; z-index: 10; background: color-mix(in srgb, var(--paper) 88%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+.topbar .wrap { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; padding-top: .6rem; padding-bottom: .6rem; }
+.topbar .brand { font-family: var(--serif); font-weight: 600; margin-right: auto; text-decoration: none; color: var(--ink); }
+.topnav { display: flex; gap: .2rem; flex-wrap: wrap; }
+.topnav a { color: var(--muted); text-decoration: none; font-size: .88rem; padding: .3rem .6rem; border-radius: 6px; }
+.topnav a:hover { color: var(--ink); background: var(--soft); }
+.btn { font: inherit; font-size: .85rem; cursor: pointer; display: inline-flex; align-items: center; gap: .4rem; padding: .38rem .75rem; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+.btn:hover { border-color: var(--muted); }
+.btn svg { width: 1em; height: 1em; }
+
+/* hero */
+.hero { padding-top: clamp(2.5rem, 7vw, 5rem); padding-bottom: 2rem; }
+.eyebrow { font-size: .8rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin: 0 0 .6rem; }
+.hero h1 { font-size: clamp(2.3rem, 5.5vw, 4rem); margin: 0 0 1rem; max-width: 18ch; }
+.hero .lead { font-size: clamp(1.1rem, 1.8vw, 1.3rem); max-width: 58ch; color: var(--ink); margin: 0; }
+.ladder { display: flex; align-items: flex-end; gap: .5rem; margin-top: 2rem; max-width: 560px; }
+.ladder div { flex: 1; border-radius: 8px 8px 0 0; padding: .5rem .7rem; font-size: .8rem; font-weight: 600; color: var(--c); background: var(--cs); border-top: 3px solid var(--c); }
+.ladder div:nth-child(1) { --c: var(--l1); --cs: var(--l1-soft); height: 3.2rem; }
+.ladder div:nth-child(2) { --c: var(--l2); --cs: var(--l2-soft); height: 4.6rem; }
+.ladder div:nth-child(3) { --c: var(--l3); --cs: var(--l3-soft); height: 6rem; }
+.ladder-caption { font-size: .82rem; color: var(--muted); margin-top: .4rem; }
+
+section.block { padding: 2.5rem 0; border-top: 1px solid var(--line); }
+section.block > .wrap > h2 { font-size: clamp(1.6rem, 3vw, 2.1rem); margin: 0 0 1rem; }
+.prose { max-width: 72ch; }
+
+.audience { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1.5rem; align-items: start; }
+.note { border-left: 4px solid var(--c, var(--muted)); background: var(--cs, var(--soft)); padding: .85rem 1.1rem; border-radius: 0 var(--radius) var(--radius) 0; }
+.note .label { display: block; font-size: .75rem; text-transform: uppercase; letter-spacing: .07em; font-weight: 700; color: var(--c, var(--muted)); margin-bottom: .2rem; }
+.note > :last-child { margin-bottom: 0; } .note p { margin: .2rem 0; }
+.note.human { --c: var(--human); --cs: var(--human-soft); }
+.note.warn { --c: var(--warn); --cs: color-mix(in srgb, var(--warn) 8%, var(--card)); }
+
+/* lab cards */
+.labs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin: 1.25rem 0; counter-reset: lab; }
+.lab { position: relative; display: flex; flex-direction: column; background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--c); border-radius: var(--radius); padding: 1.25rem 1.25rem 1.1rem; }
+.lab.l1 { --c: var(--l1); --cs: var(--l1-soft); } .lab.l2 { --c: var(--l2); --cs: var(--l2-soft); } .lab.l3 { --c: var(--l3); --cs: var(--l3-soft); }
+.lab.l4 { --c: var(--auto); --cs: var(--auto-soft); }
+.labs.extra { grid-template-columns: minmax(0, 1fr); margin-top: .5rem; }
+.extra-h { font-size: 1.05rem; margin: 2rem 0 0; color: var(--muted); font-family: var(--sans); text-transform: uppercase; letter-spacing: .06em; }
+.lab .num { font-family: var(--serif); font-size: 2.6rem; line-height: 1; color: var(--c); font-weight: 600; }
+.lab h3 { font-size: 1.3rem; margin: .5rem 0 .4rem; }
+.lab p { margin: 0 0 .9rem; font-size: .95rem; }
+.lab .time { display: inline-flex; align-self: flex-start; font-size: .8rem; font-weight: 600; background: var(--cs); color: var(--c); border-radius: 99px; padding: .15rem .65rem; margin-bottom: .9rem; }
+.lab .tag { font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin-left: .4rem; }
+.lab .actions { margin-top: auto; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.lab .open { display: inline-flex; align-items: center; gap: .35rem; background: var(--ink); color: var(--paper); text-decoration: none; padding: .5rem .9rem; border-radius: 8px; font-weight: 600; font-size: .92rem; }
+.lab .open:hover { background: var(--c); color: var(--card); }
+.lab .docent { font-size: .86rem; color: var(--human); text-decoration: none; padding: .45rem .7rem; border: 1px dashed var(--human); border-radius: 8px; }
+.lab .docent:hover { background: var(--human-soft); }
+.lab .src { display: block; font-size: .78rem; color: var(--muted); margin-top: .7rem; }
+.lab .src a { color: var(--muted); }
+.lab .prog { margin: -.3rem 0 .9rem; font-size: .8rem; color: var(--muted); }
+.lab .prog .bar { height: 6px; background: var(--soft); border-radius: 99px; overflow: hidden; margin-top: .25rem; }
+.lab .prog .bar i { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+.route-notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.route-notes p { margin: 0; }
+
+/* matrix */
+.matrix { display: grid; grid-template-columns: 11rem repeat(3, minmax(0, 1fr)); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; background: var(--card); margin: 1rem 0 .6rem; }
+.matrix > div { padding: .6rem .8rem; border-bottom: 1px solid var(--line); font-size: .88rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap; }
+.matrix .h { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; font-weight: 700; color: var(--muted); background: var(--soft); }
+.matrix .h.l1 { color: var(--l1); } .matrix .h.l2 { color: var(--l2); } .matrix .h.l3 { color: var(--l3); }
+.matrix .rowh { font-weight: 600; }
+.matrix > div:nth-last-child(-n+4) { border-bottom: 0; }
+.who { display: inline-flex; align-items: center; gap: .3rem; font-size: .78rem; font-weight: 600; padding: .12rem .55rem; border-radius: 99px; }
+.who::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.who.human { color: var(--human); background: var(--human-soft); }
+.who.auto { color: var(--auto); background: var(--auto-soft); }
+.who.agent { color: var(--agent); background: var(--agent-soft); }
+.legend { display: flex; gap: .6rem; flex-wrap: wrap; font-size: .82rem; color: var(--muted); align-items: center; }
+
+table { border-collapse: collapse; width: 100%; font-size: .92rem; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+th, td { text-align: left; padding: .7rem .85rem; vertical-align: top; border-bottom: 1px solid var(--line); }
+thead th { font-size: .75rem; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); background: var(--soft); }
+thead th.l1 { color: var(--l1); } thead th.l2 { color: var(--l2); } thead th.l3 { color: var(--l3); }
+tbody th { font-weight: 600; width: 14%; }
+tbody tr:last-child > * { border-bottom: 0; }
+.table-wrap { overflow-x: auto; }
+details.full { margin-top: 1rem; }
+details.full > summary { cursor: pointer; font-weight: 600; color: var(--l1); padding: .4rem 0; }
+details.full[open] > summary { margin-bottom: .6rem; }
+
+/* glossary */
+.terms { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: .75rem; margin: 1rem 0; }
+.terms div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: .85rem 1rem; }
+.terms dt { font-weight: 700; font-family: var(--serif); font-size: 1.1rem; }
+.terms dd { margin: .2rem 0 0; font-size: .92rem; color: var(--ink); }
+
+.repo { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1rem; }
+.repo .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem 1.15rem; }
+.repo .card h3 { margin: 0 0 .4rem; font-size: 1.15rem; }
+.repo .card p { margin: .3rem 0; font-size: .95rem; }
+
+footer { border-top: 1px solid var(--line); padding: 1.5rem 0 3rem; color: var(--muted); font-size: .88rem; }
+
+@media (max-width: 860px) {
+  .labs { grid-template-columns: minmax(0, 1fr); }
+  .audience { grid-template-columns: minmax(0, 1fr); }
+  .matrix { grid-template-columns: 7.5rem repeat(3, minmax(9rem, 1fr)); overflow-x: auto; }
+  .topnav { display: none; }
+}
+@media print {
+  .topbar, .btn, .prog { display: none !important; }
+  body { background: #fff; }
+  details.full > summary { display: none; }
+  details.full > * { display: block; }
+  section.block { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top">Agentic Software Factory</a>
+    <nav class="topnav" aria-label="Op deze pagina">
+      <a href="#voor-wie">Voor wie</a>
+      <a href="#leerroute">Leerroute</a>
+      <a href="#vergelijking">Van workflow naar factory</a>
+      <a href="#begrippen">Begrippen</a>
+      <a href="#repository">Repository</a>
+    </nav>
+    <button class="btn" id="themeBtn" type="button" title="Wissel licht/donker thema">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      <span id="themeLabel">Thema</span>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <div class="wrap hero">
+    <p class="eyebrow">Skills4-IT · zelfstudie in drie labs</p>
+    <h1>Skills4-IT Agentic Software Factory</h1>
+    <p class="lead">Leer hoe je AI-agents organiseert bij softwareontwikkeling: van handmatige overdrachten tot een begrensde autonome factory met een eigen orchestrator.</p>
+    <div class="ladder" aria-hidden="true">
+      <div>Lab 1 · handmatig</div>
+      <div>Lab 2 · begrensde factory</div>
+      <div>Lab 3 · SDK-orchestrator</div>
+    </div>
+    <p class="ladder-caption">Elk lab automatiseert meer van de organisatie. Het mergebesluit blijft steeds bij een mens.</p>
+  </div>
+
+  <!-- Voor wie -->
+  <section class="block" id="voor-wie" aria-labelledby="h-who">
+    <div class="wrap audience">
+      <div>
+        <h2 id="h-who">Voor wie?</h2>
+        <p class="prose">Deze zelfstudie is bedoeld voor ontwikkelaars en andere cursisten die bekend zijn met bestanden, een terminal, GitHub en de basis van softwareontwikkeling. Ervaring met agentworkflows is niet nodig.</p>
+      </div>
+      <div class="note human">
+        <span class="label">Wat je nodig hebt</span>
+        <p>Je hebt toegang tot GitHub Copilot nodig; lab 2 en 3 hebben aanvullende GitHub-rechten en beheerinstellingen. Zie de voorbereiding in elk lab.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leerroute -->
+  <section class="block" id="leerroute" aria-labelledby="h-route">
+    <div class="wrap">
+      <h2 id="h-route">Leerroute</h2>
+      <div class="labs">
+        <article class="lab l1" data-lab="drie-agenten-lab:v1" data-progress-ids="cp-prep cp-s1 cp-s2 cp-s3 cp-s4 end1 end2 end3 end4">
+          <span class="num" aria-hidden="true">1</span>
+          <h3>Drie agents: handmatige workflow</h3>
+          <span class="time">45–75 minuten</span>
+          <p>Bouw een takenlijst met een Product-, Builder- en Reviewer-agent. Jij organiseert de overdrachten.</p>
+          <div class="actions">
+            <a class="open" href="01-drie-agenten-workflow/README.html">Open lab 1 →</a>
+            <a class="docent" href="01-drie-agenten-workflow/DOCENT_DEMO.html">Docentengids</a>
+          </div>
+          <span class="src">Bron: <a href="01-drie-agenten-workflow/README.md">README.md</a></span>
+        </article>
+        <article class="lab l2" data-lab="factory-lab:v1" data-progress-ids="cp-s1 cp-s2 cp-s3 cp-s5 end1 end2 end3">
+          <span class="num" aria-hidden="true">2</span>
+          <h3>Agent factory: van issue naar PR</h3>
+          <span class="time">45–75 minuten, exclusief inrichting</span>
+          <p>Laat een vooraf ingerichte workflow een wijziging aan een bestaande takenlijst routeren naar Copilot. Beoordeel de PR zelf.</p>
+          <div class="actions">
+            <a class="open" href="02-agent-factory-issue-naar-pr/README.html">Open lab 2 →</a>
+            <a class="docent" href="02-agent-factory-issue-naar-pr/DOCENT_GIDS.html">Docentengids</a>
+          </div>
+          <span class="src">Bron: <a href="02-agent-factory-issue-naar-pr/README.md">README.md</a></span>
+        </article>
+        <article class="lab l3" data-lab="autonome-factory-lab:v1" data-progress-ids="cp-prep cp-s1 cp-s2 cp-s4">
+          <span class="num" aria-hidden="true">3</span>
+          <h3>Autonome agent factory met Copilot SDK <span class="tag">gevorderd</span></h3>
+          <span class="time">90–120 minuten, exclusief inrichting</span>
+          <p>Laat een eigen orchestrator specialisten kiezen en een fictieve declaratie-app bouwen, testen en reviewen.</p>
+          <div class="actions">
+            <a class="open" href="03-autonome-agent-factory/README.html">Open lab 3 →</a>
+          </div>
+          <span class="src">Bron: <a href="03-autonome-agent-factory/README.md">README.md</a></span>
+        </article>
+      </div>
+
+      <div class="route-notes">
+        <p>Begin met lab 1 en ga daarna naar lab 2. In lab 1 maak je een <strong>eigen app</strong> in een oefenkopie. Lab 2 gebruikt een <strong>afzonderlijke, meegeleverde voorbeeldapp</strong>: je hoeft de app van lab 1 niet over te zetten. De overeenkomstige takenlijst maakt het verschil in organisatie zichtbaar.</p>
+        <p>Lab 3 is een gevorderde, zelfstandige vervolgstap: je onderzoekt een SDK-orchestrator die vanuit een issue een nieuwe declaratie-oefenapp laat maken. Ook hiervoor hoef je geen app uit een eerder lab over te zetten.</p>
+      </div>
+      <p class="note human" style="margin-top:1.25rem; max-width:80ch"><span class="label">Na de labs</span>Kun je rollen en skills onderscheiden, overdrachten en bewijs beoordelen, uitleggen wat routing automatiseert en bepalen waar menselijke controle nodig blijft.</p>
+
+      <h3 class="extra-h">Aanvullend</h3>
+      <div class="labs extra">
+        <article class="lab l4">
+          <span class="num" aria-hidden="true">04</span>
+          <h3>GH-600 Agent Lab: uitwerkingen <span class="tag">docent en zelfcontrole</span></h3>
+          <span class="time">Lab 0–7, drie bonuslabs, labgids G en examen</span>
+          <p>Antwoordmodel bij het online lab van de training GH-600 Developing in Agentic AI Systems: per opdracht de uitwerking, hoe je het controleert en veelgemaakte fouten. Met een referentierepo waarin BUG-101, US-102, INC-2291 en US-103 echt zijn uitgevoerd en getest.</p>
+          <div class="actions">
+            <a class="open" href="04-gh-600-agent-lab/README.md">Open de uitwerkingen →</a>
+            <a class="docent" href="https://www.skills4-it.nl/online-leeromgeving/gh-600-lab/">Online lab</a>
+          </div>
+          <span class="src">Map: <a href="04-gh-600-agent-lab/">04-gh-600-agent-lab</a></span>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Vergelijking -->
+  <section class="block" id="vergelijking" aria-labelledby="h-compare">
+    <div class="wrap">
+      <h2 id="h-compare">Van handmatige workflow naar factory</h2>
+      <p class="prose">In één oogopslag: wie neemt welke stap voor zijn rekening? Dit is een samenvatting van de tabel hieronder.</p>
+      <div class="legend" aria-hidden="true"><span class="who human">Mens</span><span class="who agent">AI-agent</span><span class="who auto">Workflow / code</span></div>
+      <div class="matrix" role="table" aria-label="Wie doet wat per lab">
+        <div class="h" role="columnheader">Stap</div>
+        <div class="h l1" role="columnheader">Lab 1: vaste workflow</div>
+        <div class="h l2" role="columnheader">Lab 2: begrensde factory</div>
+        <div class="h l3" role="columnheader">Lab 3: SDK-orchestrator</div>
+
+        <div class="rowh" role="rowheader">Start</div>
+        <div role="cell"><span class="who human">Mens</span></div>
+        <div role="cell"><span class="who human">Mens</span> issue + routelabel</div>
+        <div role="cell"><span class="who human">Mens</span> issue + workflow</div>
+
+        <div class="rowh" role="rowheader">Rolkeuze en overdracht</div>
+        <div role="cell"><span class="who human">Mens</span></div>
+        <div role="cell"><span class="who auto">Intakeworkflow</span> vast profiel</div>
+        <div role="cell"><span class="who agent">Planner</span><span class="who auto">Orchestrator</span></div>
+
+        <div class="rowh" role="rowheader">Review</div>
+        <div role="cell"><span class="who agent">Reviewer</span><span class="who human">Mens</span></div>
+        <div role="cell"><span class="who auto">Tests</span><span class="who human">Mens</span></div>
+        <div role="cell"><span class="who auto">Tests</span><span class="who agent">AI-review</span><span class="who human">Mens</span></div>
+
+        <div class="rowh" role="rowheader">Verbeterlus</div>
+        <div role="cell"><span class="who human">Mens</span> start de lus</div>
+        <div role="cell"><span class="who human">Mens</span> vraagt aanpassingen</div>
+        <div role="cell"><span class="who auto">Factory</span> max. 2 rondes</div>
+
+        <div class="rowh" role="rowheader">Eindbesluit</div>
+        <div role="cell"><span class="who human">Mens</span></div>
+        <div role="cell"><span class="who human">Mens</span> merge</div>
+        <div role="cell"><span class="who human">Mens</span> merge</div>
+      </div>
+
+      <details class="full" open>
+        <summary>Volledige vergelijking</summary>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th scope="col"></th><th scope="col" class="l1">Lab 1: vaste workflow</th><th scope="col" class="l2">Lab 2: begrensde factory</th><th scope="col" class="l3">Lab 3: SDK-orchestrator</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Start</th><td>Mens geeft de opdracht.</td><td>Mens maakt een issue en kiest een routelabel.</td><td>Mens maakt een issue en start de workflow.</td></tr>
+              <tr><th scope="row">Rolkeuze en overdracht</th><td>Mens selecteert Product, Builder en Reviewer en draagt bestanden over.</td><td>Het label start een intakeworkflow; die kan Copilot met een vooraf bepaald profiel toewijzen.</td><td>Een planner kiest uit bestaande specialisten; de orchestrator draagt resultaten over.</td></tr>
+              <tr><th scope="row">Review</th><td>Reviewer controleert de app; mens beoordeelt het bewijs.</td><td>Tests draaien op de PR; de mens reviewt. Een extra AI-reviewer is optioneel.</td><td>Factory voert tests en AI-review uit en probeert maximaal twee verbeterlussen; de mens reviewt de PR.</td></tr>
+              <tr><th scope="row">Menselijke beslissing</th><td>Mens keurt de specificatie en het eindresultaat zelf goed.</td><td>Mens beoordeelt de PR en beslist over een eventuele merge.</td><td>Mens beoordeelt de PR en beslist over een eventuele merge.</td></tr>
+              <tr><th scope="row">Eindresultaat</th><td>App, specificatie en reviewrapport, of een gedocumenteerde blokkade.</td><td>Een te beoordelen PR, of een gedocumenteerde blokkade.</td><td>Een te beoordelen PR, of een gedocumenteerde blokkade.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </details>
+
+      <div class="note warn" style="margin-top:1.25rem; max-width:80ch">
+        <span class="label">Grenzen</span>
+        <p>De factory in lab 2 maakt niet zelfstandig nieuwe agentprofielen aan en start geen automatische reviewer. Lab 3 bevat wel een automatische AI-review en verbeterlus, maar kiest uitsluitend uit vooraf gedefinieerde rollen. Geen van beide labs voert automatisch een merge of deployment uit. Controleer altijd de daadwerkelijke uitkomst: een groene workflow-run is op zichzelf geen bewijs dat een PR bestaat.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Begrippen -->
+  <section class="block" id="begrippen" aria-labelledby="h-terms">
+    <div class="wrap">
+      <h2 id="h-terms">Begrippen</h2>
+      <dl class="terms">
+        <div><dt>Agent</dt><dd>Een rol met instructies en verantwoordelijkheden, bijvoorbeeld Builder.</dd></div>
+        <div><dt>Skill</dt><dd>Een herbruikbare werkwijze die een agent bij een taak kan toepassen.</dd></div>
+        <div><dt>Workflow</dt><dd>De volgorde en overdracht van stappen; die kunnen handmatig of automatisch zijn.</dd></div>
+        <div><dt>Orchestratie</dt><dd>Het organiseren van taken, rollen, overdrachten en voortgang.</dd></div>
+        <div><dt>Safe output</dt><dd>Een expliciet toegestane schrijfactie van een GitHub Agentic Workflow.</dd></div>
+        <div><dt>CI</dt><dd>Automatische controles, zoals tests bij een wijziging.</dd></div>
+        <div><dt>Pull request (PR)</dt><dd>Een voorstel om wijzigingen te beoordelen en samen te voegen.</dd></div>
+        <div><dt>MCP</dt><dd>Een manier om een agent toegang te geven tot externe context en tools; in lab 2 optioneel.</dd></div>
+      </dl>
+      <p class="prose">Meer achtergrond en ideeën voor uitbreiding staan in <a href="Agents-organiseren.md">Agents organiseren</a>. De docent vindt demonstratiescripts in de afzonderlijke labs (zie de knoppen <em>Docentengids</em> bij de leerroute).</p>
+    </div>
+  </section>
+
+  <!-- Repository -->
+  <section class="block" id="repository" aria-labelledby="h-repo">
+    <div class="wrap">
+      <h2 id="h-repo">Welke repository gebruik je?</h2>
+      <div class="repo">
+        <div class="card">
+          <h3>Deze cursusrepository</h3>
+          <p>Bevat de drie labs. GitHub voert workflows niet uit vanuit een submap: voor lab 2 en 3 moet de inhoud van de betreffende labmap op repositoryniveau staan in een <strong>apart ingerichte oefenrepository</strong>. Gebruik hiervoor de door je docent aangewezen omgeving.</p>
+        </div>
+        <div class="card">
+          <h3>Afzonderlijke factory-repository</h3>
+          <p>Er bestaat ook een afzonderlijke <a href="https://github.com/Skills4-IT/agent-factory-lab" target="_blank" rel="noopener">factory-repository op GitHub</a>. Deze en de cursusrepository synchroniseren niet automatisch; een kopie neemt secrets, rechten en branch protection niet vanzelf over.</p>
+          <p>De lokale factorymap kan zelf een Git-repository zijn; voorkom dat je die onbedoeld als submodule toevoegt aan de cursusrepository.</p>
+        </div>
+      </div>
+      <div class="note warn" style="margin-top:1.25rem; max-width:80ch">
+        <span class="label">Status</span>
+        <p>De factoryroutes vereisen passende Copilot-toegang en organisatiebeleid; lab 2 heeft ook specifieke secrets nodig. Een geslaagde end-to-end agenttoewijzing in lab 2 en SDK-run in lab 3 zijn nog niet bevestigd; volg de controlepunten en meld blokkades expliciet.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">Skills4-IT Agentic Software Factory · Elk lab heeft een eigen interactieve pagina; voortgang en notities worden alleen in je eigen browser bewaard.</div>
+</footer>
+
+<script>
+(() => {
+  const KEY = 'factory-course:v1';
+  let pref = {};
+  try { pref = JSON.parse(localStorage.getItem(KEY)) || {}; } catch {}
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const label = document.getElementById('themeLabel');
+  function applyTheme() {
+    if (pref.theme) document.documentElement.dataset.theme = pref.theme; else delete document.documentElement.dataset.theme;
+    label.textContent = (pref.theme ? pref.theme === 'dark' : sysDark.matches) ? 'Licht' : 'Donker';
+  }
+  document.getElementById('themeBtn').addEventListener('click', () => {
+    const dark = pref.theme ? pref.theme === 'dark' : sysDark.matches;
+    pref.theme = dark ? 'light' : 'dark';
+    try { localStorage.setItem(KEY, JSON.stringify(pref)); } catch {}
+    applyTheme();
+  });
+  sysDark.addEventListener?.('change', applyTheme);
+  applyTheme();
+
+  /* Show saved lab progress, when this browser has any. */
+  document.querySelectorAll('.lab[data-lab]').forEach(card => {
+    let saved = null;
+    try { saved = JSON.parse(localStorage.getItem(card.dataset.lab)); } catch {}
+    const ids = card.dataset.progressIds.split(' ');
+    const checks = saved?.checks || {};
+    const done = ids.filter(id => checks[id]).length;
+    if (!saved || !done) return;
+    const p = document.createElement('div'); p.className = 'prog';
+    const text = document.createElement('span');
+    text.textContent = done === ids.length ? `Afgerond: ${done} / ${ids.length} controlepunten` : `Jouw voortgang: ${done} / ${ids.length} controlepunten`;
+    const bar = document.createElement('div'); bar.className = 'bar'; bar.setAttribute('aria-hidden', 'true');
+    const fill = document.createElement('i'); fill.style.width = `${(done / ids.length) * 100}%`; bar.append(fill);
+    p.append(text, bar);
+    card.querySelector('.time').after(p);
+  });
+})();
+</script>
+</body>
+</html>

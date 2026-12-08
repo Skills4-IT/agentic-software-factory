@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini-lab: drie agenten, één declaratiefilter</title>
+<meta name="claude:search" content="Mini-lab voor GitHub Copilot in VS Code. Cursisten laten Product Agent, Builder Agent en Reviewer Agent een statusfilter bouwen in de vanilla Mijn Declaratie-app, met expliciete overdrachten, bewijs en een verbeterlus.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--ink:light-dark(#151412,#ece8e2);--mut:light-dark(#5d5952,#a8a29a);--pan:light-dark(#fff,#211f1c);--line:light-dark(#d3cec6,#3a3631);--acc:light-dark(#c8371e,#ec6a4f);--code:light-dark(#1b1a18,#0f0e0d);--codeink:#efe9e1}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:0 max(4vw,16px)}h1,h2,h3{line-height:1.1;text-wrap:balance;margin:0}h2{font-size:clamp(24px,3vw,30px)}h3{font-size:18px;margin:18px 0 0}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}code{overflow-wrap:anywhere;background:light-dark(#efece7,#2c2925);padding:1px 5px;border-radius:4px}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px;scroll-behavior:smooth}table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{font-weight:600;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.hero{padding:clamp(28px,5vw,56px) 0 20px}.kicker{color:var(--acc);font-weight:600;font-size:15px;margin:0 0 10px}h1{font-size:clamp(32px,5vw,48px);line-height:1.05}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0}.meta span{background:var(--pan);border:1px solid var(--line);border-radius:99px;padding:4px 12px;font-size:14px;white-space:nowrap}.goal{font-size:18px;margin:18px 0 0;max-width:62ch}
+.flow{background:var(--pan);border:1px solid var(--line);border-radius:14px;margin:26px 0 0;padding:18px}.flow svg{display:block;width:100%;height:auto}.flow .n{fill:var(--bg);stroke:var(--line)}.flow .a,.flow .st{fill:var(--acc)}.flow text{fill:var(--ink);font:600 15px "Schibsted Grotesk",sans-serif}.flow .s{fill:var(--mut);font-weight:400;font-size:13px}.flow .w{fill:#fff}.flow .ws{fill:#fff;opacity:.85;font-weight:400;font-size:13px}
+.flow .ln{stroke:var(--acc);stroke-width:2.5;fill:none;stroke-dasharray:6 6;animation:dash 1.6s linear infinite}.flow .bk{stroke:var(--acc);stroke-width:2;fill:none}.flow .hd{fill:var(--acc)}.flow .gate{fill:var(--pan);stroke:var(--acc);stroke-width:2}
+@keyframes dash{to{stroke-dashoffset:-24}}.flowm{display:none}@media(max-width:600px){.flow svg{display:none}.flowm{display:grid;gap:6px}.flowm div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}.flowm div.k{background:var(--acc);color:#fff;border-color:var(--acc)}.flowm div.g{border:2px dashed var(--acc);background:var(--pan)}.flowm b{display:block}.flowm i{font-style:normal;color:var(--acc);text-align:center}}
+.toc{display:flex;gap:6px;padding:14px 0;white-space:nowrap}.toc a{flex:none;color:var(--ink);text-decoration:none;border:1px solid var(--line);background:var(--pan);border-radius:8px;padding:8px 12px;font-size:14px;min-height:40px;display:inline-flex;align-items:center}.toc a:hover,.toc a:focus-visible{border-color:var(--acc);outline:none}@media(min-width:900px){.tocbar{position:sticky;top:0;z-index:5;background:var(--bg)}}
+main{padding-bottom:56px}.step{background:var(--pan);border:1px solid var(--line);border-radius:14px;padding:clamp(18px,3vw,28px);margin:18px 0 0}.step header{display:flex;gap:14px;align-items:baseline;margin-bottom:12px}.num{flex:none;width:38px;height:38px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px;transform:translateY(-4px)}.step p{margin:10px 0}.step ul,.step ol{margin:10px 0;padding-left:22px}.step li{margin:4px 0}
+.box{position:relative;margin:14px 0}.box .lbl{display:flex;justify-content:space-between;align-items:center;background:light-dark(#2a2825,#1c1a18);color:#cfc8bf;font-size:13px;padding:6px 6px 6px 14px;border-radius:10px 10px 0 0}.box pre{margin:0;background:var(--code);color:var(--codeink);padding:14px 16px;border-radius:0 0 10px 10px;line-height:1.55;white-space:pre}.box.prompt pre{white-space:pre-wrap;font-family:"Schibsted Grotesk",sans-serif;font-size:15.5px}
+.cp{font:600 13px "Schibsted Grotesk",sans-serif;background:transparent;color:#fff;border:1px solid #6b655d;border-radius:7px;padding:0 12px;min-height:34px;cursor:pointer}.cp:hover,.cp:focus-visible{border-color:var(--acc);outline:none}.note{border-left:4px solid var(--acc);background:light-dark(#f6f3ef,#2a2622);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0;font-size:15.5px}
+.ok{list-style:none;padding-left:0!important}.ok li{padding-left:28px;position:relative}.ok li::before{content:"";position:absolute;left:2px;top:6px;width:14px;height:14px;border:2px solid var(--acc);border-radius:4px}.sample{font-size:13px;color:var(--mut);margin:4px 0 0}
+details{border:1px solid var(--line);border-radius:10px;padding:0 14px;margin:14px 0;background:light-dark(#faf8f5,#1c1a18)}summary{cursor:pointer;font-weight:600;padding:12px 0;min-height:44px}
+.lesson{background:var(--ink);color:var(--bg);border-radius:14px;padding:clamp(18px,3vw,28px);margin:18px 0 0}.lesson h2{color:var(--bg)}.lesson p{margin:10px 0 0;font-size:18px;max-width:60ch}.lesson .small{font-size:15.5px;opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0}@media(max-width:640px){.two{grid-template-columns:1fr}}.two>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px}.two h3{margin:0 0 6px}.two ul{margin:0;padding-left:20px}
+</style>
+<header class="wrap hero">
+  <p class="kicker">Module 1 — Multi-agent workflows</p>
+  <h1>Mini-lab: drie agenten, één declaratiefilter</h1>
+  <div class="meta"><span>45–75 minuten</span><span>Vanilla Mijn Declaratie</span><span>Product · Builder · Reviewer</span></div>
+  <p class="goal"><strong>Doel:</strong> laat drie gespecialiseerde agents in de bestaande Mijn Declaratie-app een filter op declaratiestatus specificeren, bouwen en onafhankelijk beoordelen. Jij kiest de volgende agent, keurt de overdrachten goed en stopt de lus op tijd.</p>
+  <div class="flow" role="img" aria-label="De Product Agent schrijft LAB_SPEC, de cursist keurt goed, Builder bouwt en schrijft LAB_PROGRESS, Reviewer schrijft LAB_REVIEW. Bij wijzigingen gaat de opdracht terug naar Builder, maximaal twee keer.">
+    <svg viewBox="0 0 800 220">
+      <path class="ln" d="M180 70H220M380 70H420M580 70H620"/>
+      <path class="bk" d="M705 110V166H515V118"/><path class="hd" d="M509 120l6-10 6 10z"/>
+      <g><rect class="n" x="10" y="30" width="170" height="80" rx="12"/><rect class="a" x="10" y="30" width="6" height="80" rx="3"/><text x="30" y="65">Product Agent</text><text class="s" x="30" y="87">LAB_SPEC.md</text></g>
+      <g><path class="gate" d="M195 48L217 70L195 92L173 70Z"/><text class="s" x="195" y="108" text-anchor="middle">goedkeuren</text></g>
+      <g><rect class="n" x="220" y="30" width="160" height="80" rx="12"/><rect class="a" x="220" y="30" width="6" height="80" rx="3"/><text x="240" y="65">Builder Agent</text><text class="s" x="240" y="87">filter + LAB_PROGRESS</text></g>
+      <g><rect class="n" x="420" y="30" width="160" height="80" rx="12"/><rect class="a" x="420" y="30" width="6" height="80" rx="3"/><text x="440" y="65">Reviewer Agent</text><text class="s" x="440" y="87">LAB_REVIEW.md</text></g>
+      <g><rect class="st" x="620" y="30" width="170" height="80" rx="12"/><text class="w" x="640" y="65">Eindcontrole</text><text class="ws" x="640" y="87">menselijk oordeel</text></g>
+      <rect x="548" y="154" width="124" height="24" rx="12" fill="var(--pan)"/><text class="s" x="610" y="171" text-anchor="middle">wijzigingen · max. 2×</text>
+    </svg>
+    <div class="flowm"><div><b>Product Agent</b>LAB_SPEC.md</div><i>↓</i><div class="g"><b>Jij keurt goed</b>scope en criteria</div><i>↓</i><div><b>Builder Agent</b>filter + LAB_PROGRESS.md</div><i>↓</i><div><b>Reviewer Agent</b>LAB_REVIEW.md</div><i>↓</i><div class="k"><b>Eindcontrole</b>goedgekeurd of terug naar Builder, maximaal twee keer</div></div>
+  </div>
+</header>
+<div class="tocbar"><nav class="wrap toc scroll" aria-label="Stappen">
+  <a href="#waarom">Waarom rollen?</a><a href="#vooraf">Vooraf</a><a href="#stap-1">1 Specificeren</a><a href="#stap-2">2 Bouwen</a><a href="#stap-3">3 Reviewen</a><a href="#stap-4">4 Verbeteren</a><a href="#stap-5">5 Eindcontrole</a><a href="#problemen">Problemen</a><a href="#klaar">Klaar?</a>
+</nav></div>
+<main class="wrap">
+<section class="step" id="waarom">
+  <header><div class="num">i</div><h2>Eerst: waarom vaste rollen?</h2></header>
+  <p>Een <strong>agent</strong> is een rol met een taak, instructies en beschikbare tools: wie doet wat? Een <strong>skill</strong> is een herbruikbare werkwijze: hoe pak je die taak aan?</p>
+  <div class="two">
+    <div><h3>De drie agenten</h3><ul><li><strong>Product Agent:</strong> maakt de opdracht toetsbaar.</li><li><strong>Builder Agent:</strong> bouwt binnen de goedgekeurde scope.</li><li><strong>Reviewer Agent:</strong> beoordeelt onafhankelijk en wijzigt niets.</li></ul></div>
+    <div><h3>De drie skills</h3><ul><li><code>defining-acceptance-criteria</code></li><li><code>accessible-mini-app</code></li><li><code>evidence-based-review</code></li></ul></div>
+  </div>
+  <p>De bestanden <code>LAB_SPEC.md</code>, <code>LAB_PROGRESS.md</code> en <code>LAB_REVIEW.md</code> zijn de overdracht. Builder wijzigt de bestaande vanilla app, geen apart prototype. Jij start elke rol handmatig. Dat is een <strong>vaste multi-agent workflow</strong>, geen geautomatiseerde agent factory.</p>
+  <div class="note"><strong>Menselijke grens:</strong> instructies sturen gedrag, maar zijn geen technische garantie. Controleer de tools, bestandswijzigingen en bewijs steeds zelf.</div>
+</section>
+
+<section class="step" id="vooraf">
+  <header><div class="num">0</div><h2>Maak een veilige oefenworkspace</h2></header>
+  <ul class="ok">
+    <li>VS Code is gestart met GitHub Copilot Chat en de Copilot-harness.</li>
+    <li>Je hebt een <strong>kopie</strong> van <code>01-drie-agenten-workflow</code> gemaakt, inclusief de verborgen map <code>.github</code>.</li>
+    <li>Open die kopie zelf als workspace-root. Daarin staan de Mijn Declaratie-app, <code>.github/agents/</code> en <code>.github/skills/</code>.</li>
+    <li>Node.js 20 of hoger is beschikbaar. De app heeft geen dependencies.</li>
+    <li>Je gebruikt geen secrets, persoonsgegevens of productiegegevens.</li>
+  </ul>
+  <div class="box"><div class="lbl"><span>Terminal</span><button class="cp" type="button">Kopieer</button></div><pre>npm test
+git status</pre></div>
+  <p>Open daarna Copilot Chat en controleer in de agentkiezer of <strong>Product Agent</strong>, <strong>Builder Agent</strong> en <strong>Reviewer Agent</strong> zichtbaar zijn.</p>
+  <p><strong>Verwacht resultaat:</strong> de bestaande tests slagen, je werkt in de kopie en je ziet drie agents. Is de map geen eigen Git-repository, dan blijft <code>git status</code> alleen een waarschuwing; noteer dat en ga verder.</p>
+</section>
+
+<section class="step" id="stap-1">
+  <header><div class="num">1</div><h2>Laat Product de specificatie schrijven</h2></header>
+  <p>Selecteer <strong>Product Agent</strong> en plak deze prompt:</p>
+  <div class="box prompt"><div class="lbl"><span>Product Agent</span><button class="cp" type="button">Kopieer</button></div><pre>Lees README.md en LOOP_PROMPT.md en inspecteer de bestaande Mijn
+Declaratie-app in deze workspace. Maak LAB_SPEC.md voor het statusfilter
+uit de labopdracht. Pas de skill
+defining-acceptance-criteria toe. Beschrijf het doel, de scope en
+non-goals, genummerde en controleerbare acceptatiecriteria, en de
+verwachtingen voor toegankelijkheid en responsive gedrag. Vermeld
+bestaande validatiecommando's alleen als je die in package.json vindt.
+Implementeer nog niets.</pre></div>
+  <p>Kijk mee en keur zelf goed:</p>
+  <ul><li>Staan Alle, Concept, Ingediend, direct filteren en de lege status erin?</li><li>Is gedrag na indienen en verwijderen bij een actief filter expliciet?</li><li>Kun je elk criterium met een handeling of test controleren?</li><li>Blijven bestaande declaratiefuncties intact en ontbreekt een framework, backend of dependency?</li></ul>
+  <p>Ontbreekt iets? Gebruik alleen deze gerichte correctie:</p>
+  <div class="box prompt"><div class="lbl"><span>Product Agent — bijsturen</span><button class="cp" type="button">Kopieer</button></div><pre>Werk LAB_SPEC.md bij met een controleerbaar criterium voor [beschrijf
+het ontbrekende gedrag]. Verander de overige scope niet en schrijf
+nog geen applicatiecode.</pre></div>
+  <p><strong>Verwacht resultaat:</strong> een goedgekeurde <code>LAB_SPEC.md</code>; nog geen app-code.</p>
+</section>
+
+<section class="step" id="stap-2">
+  <header><div class="num">2</div><h2>Laat Builder de app implementeren</h2></header>
+  <p>Selecteer <strong>Builder Agent</strong> en plak:</p>
+  <div class="box prompt"><div class="lbl"><span>Builder Agent</span><button class="cp" type="button">Kopieer</button></div><pre>Lees de goedgekeurde LAB_SPEC.md en implementeer het statusfilter in de
+bestaande Mijn Declaratie-app. Pas de skill accessible-mini-app toe.
+Werk binnen de huidige vanilla HTML, CSS en JavaScript-opzet, houd de
+lagen in app.js, ui.js en tests duidelijk en voeg geen dependencies toe.
+Voeg waar passend gerichte tests toe en voer npm test uit. Werk
+LAB_PROGRESS.md bij met gewijzigde bestanden, afgeronde criteria, de
+daadwerkelijk uitgevoerde controles en eventuele blokkades. Bewerk
+LAB_REVIEW.md niet.</pre></div>
+  <p>Start de app volgens <code>LAB_PROGRESS.md</code>. Test met deze scenario's:</p>
+  <table class="stack"><thead><tr><th>Scenario</th><th>Verwacht resultaat</th></tr></thead><tbody><tr><td>Kies Concept in een gemengde lijst.</td><td>Alleen concepten zijn zichtbaar.</td></tr><tr><td>Kies Ingediend.</td><td>Alleen ingediende declaraties zijn zichtbaar.</td></tr><tr><td>Kies een filter zonder resultaten.</td><td>Een duidelijke lege status is zichtbaar.</td></tr><tr><td>Dien een concept in terwijl Concept actief is.</td><td>De rij verdwijnt; het gekozen filter blijft actief.</td></tr><tr><td>Gebruik alleen toetsenbord en een smal scherm.</td><td>Het filter blijft bereikbaar en bruikbaar.</td></tr></tbody></table>
+  <p><strong>Verwacht resultaat:</strong> de app start lokaal en <code>LAB_PROGRESS.md</code> noemt alleen controles die Builder werkelijk heeft uitgevoerd. Noteer je eigen handmatige resultaten apart.</p>
+</section>
+
+<section class="step" id="stap-3">
+  <header><div class="num">3</div><h2>Laat Reviewer onafhankelijk beoordelen</h2></header>
+  <p>Selecteer <strong>Reviewer Agent</strong> en plak:</p>
+  <div class="box prompt"><div class="lbl"><span>Reviewer Agent</span><button class="cp" type="button">Kopieer</button></div><pre>Review de implementatie tegen alle criteria in LAB_SPEC.md. Pas de skill
+evidence-based-review toe. Inspecteer de relevante code en tests en
+voer bestaande controles uit als dat praktisch is. Werk LAB_REVIEW.md
+bij met status, concrete bevindingen, bewijs, uitgevoerde checks en
+criteria die je niet kon verifiëren. Wijzig de app en LAB_SPEC.md niet.</pre></div>
+  <p>Open <code>LAB_REVIEW.md</code> en controleer:</p>
+  <ul><li><code>Status: CHANGES REQUESTED</code> bevat een concreet probleem of onvoldoende bewijs.</li><li><code>Status: APPROVED</code> is pas terecht als alle criteria genoegzaam zijn gecontroleerd.</li><li>Een bevinding noemt locatie, impact en een concrete correctie.</li><li>Uitgevoerde checks zijn apart van conclusies op basis van code-inspectie.</li></ul>
+  <p><strong>Verwacht resultaat:</strong> een reviewrapport dat je kunt beoordelen, los van de Builder-sessie.</p>
+  <div class="note">Een positief agentoordeel vervangt niet je eigen handmatige controle. Geef Reviewer alleen jouw testresultaten als je ze daadwerkelijk hebt uitgevoerd.</div>
+</section>
+
+<section class="step" id="stap-4">
+  <header><div class="num">4</div><h2>Verhelp bevindingen in een korte lus</h2></header>
+  <p>Alleen bij <code>Status: CHANGES REQUESTED</code> selecteer je opnieuw <strong>Builder Agent</strong>:</p>
+  <div class="box prompt"><div class="lbl"><span>Builder Agent — verbeteren</span><button class="cp" type="button">Kopieer</button></div><pre>Lees LAB_REVIEW.md en los de concrete bevindingen binnen de bestaande
+scope op. Werk LAB_PROGRESS.md bij, voeg waar passend gerichte tests
+toe en voer relevante controles opnieuw uit. Meld exact wat je hebt
+uitgevoerd en welke blokkades overblijven. Bewerk LAB_REVIEW.md niet.</pre></div>
+  <p>Laat <strong>Reviewer Agent</strong> daarna opnieuw controleren:</p>
+  <div class="box prompt"><div class="lbl"><span>Reviewer Agent — hercontrole</span><button class="cp" type="button">Kopieer</button></div><pre>Review opnieuw tegen LAB_SPEC.md en controleer de eerdere bevindingen
+in LAB_REVIEW.md. Werk LAB_REVIEW.md bij met de actuele status, het
+bewijs, de uitgevoerde checks en wat nog niet geverifieerd is. Wijzig
+de app en de specificatie niet.</pre></div>
+  <p>Blijft het oordeel onduidelijk, maar is de app volgens de oorspronkelijke specificatie misschien goed? Laat dan eerst Product het criterium verduidelijken. Keur die tekst zelf goed voordat Builder verdergaat.</p>
+  <p><strong>Stopregel:</strong> voer maximaal twee verbeterlussen uit. Stop daarna met een duidelijke blokkade, ook als niet alles is opgelost.</p>
+</section>
+
+<section class="step" id="stap-5">
+  <header><div class="num">5</div><h2>Doe de eindcontrole en leg je oordeel vast</h2></header>
+  <div class="box"><div class="lbl"><span>Terminal</span><button class="cp" type="button">Kopieer</button></div><pre>git status
+git diff --stat</pre></div>
+  <p>Loop de vier filtercriteria nog één keer handmatig na. Voer <code>npm test</code> uit en open de eindstatus in <code>LAB_REVIEW.md</code>. Vergelijk die met de checks die jij zelf kon uitvoeren.</p>
+  <p><strong>Bespreek kort:</strong> welke overdracht maakte hier het verschil, en welke menselijke beslissing kon geen agent voor jou nemen?</p>
+  <details><summary>Beperkingen eerlijk registreren</summary><p class="sample">Voorbeelduitvoer, verkort; die van jou wijkt af.</p><p>“Alle vijf scenario's zijn handmatig getest. Responsiviteit is bij 390 px gecontroleerd. <code>npm test</code> is geslaagd; browserautomatisering is niet uitgevoerd.”</p></details>
+</section>
+
+<section class="lesson">
+  <h2>Leermoment</h2>
+  <p>Scheid de verantwoordelijkheden, maak de overdracht zichtbaar en laat bewijs bepalen wanneer de volgende stap mag starten.</p>
+  <p class="small">Een reviewloop is geen eindeloze conversatie: de specificatie en een stopregel begrenzen wat agents mogen doen en wanneer jij besluit.</p>
+</section>
+
+<section class="step" id="problemen">
+  <header><div class="num">?</div><h2>Problemen oplossen</h2></header>
+  <table class="stack"><thead><tr><th>Symptoom</th><th>Oplossing</th></tr></thead><tbody>
+    <tr><td>Een agent is niet zichtbaar.</td><td>Open de kopie zelf als workspace-root, controleer <code>.github/agents/</code> en herlaad VS Code. Gebruik de Copilot-harness.</td></tr>
+    <tr><td>Een skill lijkt niet toegepast.</td><td>Controleer <code>.github/skills/</code> en vraag de geselecteerde agent expliciet om het betreffende <code>SKILL.md</code> te lezen.</td></tr>
+    <tr><td>Een overdrachtsbestand ontbreekt.</td><td>Controleer of je de juiste agent en prompt koos en of je wijzigingen goedkeurde. Vraag diezelfde agent het bestand te maken.</td></tr>
+    <tr><td>De app start niet.</td><td>Lees de concrete fout en de instructie in <code>LAB_PROGRESS.md</code>. Geef Builder de foutmelding; installeer alleen noodzakelijke tools.</td></tr>
+    <tr><td>Het filter toont de verkeerde rijen.</td><td>Noteer de gekozen status en de zichtbare declaraties. Laat Builder de filterfunctie en UI-koppeling onderzoeken.</td></tr>
+    <tr><td>Het totaal klopt niet bij het filter.</td><td>Beschrijf welk totaal je verwacht en controleer of <code>ui.js</code> de onbewerkte of gefilterde lijst gebruikt.</td></tr>
+    <tr><td>Agents kunnen geen overeenstemming bereiken.</td><td>Stop na twee lussen. Wijs het onduidelijke criterium aan en laat Product het verduidelijken, of noteer de menselijke blokkade.</td></tr>
+  </tbody></table>
+</section>
+
+<section class="step" id="klaar">
+  <header><div class="num">✓</div><h2>Klaar wanneer</h2></header>
+  <ul class="ok">
+    <li><code>LAB_SPEC.md</code> bevat scope, non-goals en controleerbare criteria die jij goedkeurde.</li>
+    <li>Het statusfilter ondersteunt Alle, Concept en Ingediend, de lege status en verversen na acties.</li>
+    <li>Bestaande declaratiefuncties blijven werken en <code>npm test</code> slaagt.</li>
+    <li>Het filter is bruikbaar met toetsenbord en op een smal scherm.</li>
+    <li><code>LAB_PROGRESS.md</code> bevat echte bestandswijzigingen, checks en mogelijke blokkades.</li>
+    <li><code>LAB_REVIEW.md</code> heeft een actuele status, bewijs, checks en niet-geverifieerde criteria.</li>
+    <li>Na maximaal twee verbeterlussen heb jij een eerlijk eind-oordeel vastgelegd.</li>
+  </ul>
+</section>
+</main>
+<script>
+for(const b of document.querySelectorAll('.cp'))b.addEventListener('click',async()=>{const t=b.closest('.box').querySelector('pre').textContent;try{await navigator.clipboard.writeText(t);b.textContent='Gekopieerd'}catch(e){b.textContent='Selecteer en kopieer'}setTimeout(()=>b.textContent='Kopieer',1800)})
+</script>
+</body>
+</html>

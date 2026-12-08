@@ -1,0 +1,16 @@
+{
+  "maxRepairAttempts": 2,
+  "requirePlanApproval": true,
+  "requireIndependentReview": true,
+  "allowAutoMerge": false,
+  "allowAutoDeploy": false,
+  "protectedPaths": [
+    ".github/",
+    "factory/",
+    "scripts/",
+    ".vscode/",
+    "package.json",
+    "package-lock.json",
+    "AGENTS.md"
+  ]
+}

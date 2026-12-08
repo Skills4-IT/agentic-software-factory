@@ -1,0 +1,63 @@
+name: Autonome oefenfactory
+
+on:
+  workflow_dispatch:
+    inputs:
+      issue_number:
+        description: Nummer van het goedgekeurde oefenissue
+        required: true
+        type: string
+
+permissions:
+  contents: write
+  copilot-requests: write
+  issues: read
+  pull-requests: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+      - name: Installeer de SDK en controleer de orchestrator
+        run: |
+          npm ci
+          npm test
+      - name: Lees het oefenissue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+        run: |
+          if ! [[ "$ISSUE_NUMBER" =~ ^[1-9][0-9]*$ ]]; then
+            echo "Ongeldig issuenummer" >&2
+            exit 1
+          fi
+          gh issue view "$ISSUE_NUMBER" --json title,body --jq '.title + "\n\n" + (.body // "")' > "$RUNNER_TEMP/issue.md"
+      - name: Plan, bouw, test en review
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npm run factory -- "$RUNNER_TEMP/issue.md"
+      - name: Maak een pull request voor menselijke review
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ inputs.issue_number }}
+          BRANCH: factory/run-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$BRANCH"
+          git add -f app/index.html app/styles.css app/app.js factory-result.json
+          git commit -m "Voeg declaratie-oefenapp toe"
+          gh auth setup-git
+          git push -u origin "$BRANCH"
+          gh pr create --title "Oefenapp voor declaraties" \
+            --body "Closes #$ISSUE_NUMBER
+
+          De factory heeft de app gebouwd en de vaste tests en AI-review uitgevoerd. Zie factory-result.json. Beoordeel de code, testresultaten en het browsergedrag zelf. Deze PR wordt niet automatisch gemerged."
